@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="100% FREE Online CBT Mock Test Platform for RRB, SSC & UPSSSC Exams (2026 Pattern)">
-<title>ExamPrep Online FREE v11 — Zero-Crash Test Open & Manual Resume</title>
+<title>ExamPrep Online FREE v12 — Multi-Test Independent Pause & Resume</title>
 <style>
   :root {
     --primary: #0ea5e9;
@@ -2662,21 +2662,20 @@ function getCurrentExam() { return EXAMS.find(e => e.id === STATE.selectedExamId
 function getTestAttempts(testId) { return STATE.attempts.filter(a => a.test_id === testId && a.user_id === STATE.user.user_id); }
 
 function getPausedSnapshot() {
-  if (!STATE.user) return null;
-  try {
-    const raw = safeGet("ep_active_cbt_v8", "");
-    if (!raw) return null;
-    const snap = JSON.parse(raw);
-    return (snap && snap.user_id === STATE.user.user_id && snap.testObj) ? snap : null;
-  } catch (e) { return null; }
+  const map = getPausedMapForUser();
+  const keys = Object.keys(map);
+  if (!keys.length) return null;
+  const latestKey = keys.sort((a, b) => (map[b].savedAt || 0) - (map[a].savedAt || 0))[0];
+  return map[latestKey] || null;
 }
 function renderTestCard(exam, t) {
   TEST_REGISTRY[t.id] = t;
-  const pausedSnap = getPausedSnapshot();
-  const isPausedThis = pausedSnap && pausedSnap.testObj.id === t.id;
+  const pausedMap = getPausedMapForUser();
+  const pausedSnap = pausedMap[t.id] || null;
+  const isPausedThis = !!pausedSnap;
   const atts = getTestAttempts(t.id), attempted = atts.length > 0;
   let statsHtml = "", actionHtml = isPausedThis
-    ? `<button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="restoreActiveTestIfSaved()">▶ Resume Paused (Q.${(pausedSnap.currIdx||0)+1})</button>`
+    ? `<button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="restorePausedTestById('${t.id}')">▶ Resume Paused (Q.${(pausedSnap.currIdx||0)+1})</button>`
     : `<button class="btn btn-primary btn-sm" onclick="startTestById('${t.id}', false)">▶ Start Test</button>`;
   if (attempted) {
     const last = atts[atts.length - 1], best = Math.max(...atts.map(a => a.score));
@@ -2783,9 +2782,40 @@ function startTestById(testId, isReattempt) {
   if (!t) { showToast("⚠️ Test config reload ho rahi hai, dobara tap karein."); renderMainContent(); return; }
   startTest(t, isReattempt);
 }
+function getPausedMapForUser() {
+  if (!STATE.user) return {};
+  try {
+    const raw = safeGet("ep_paused_tests_v12", "");
+    if (!raw) return {};
+    const all = JSON.parse(raw);
+    return (all && typeof all === "object" && all[STATE.user.user_id]) ? all[STATE.user.user_id] : {};
+  } catch (e) { return {}; }
+}
+
+function savePausedMapForUser(userMap) {
+  if (!STATE.user) return;
+  try {
+    const raw = safeGet("ep_paused_tests_v12", "{}");
+    const all = JSON.parse(raw) || {};
+    all[STATE.user.user_id] = userMap;
+    safeSet("ep_paused_tests_v12", JSON.stringify(all));
+  } catch (e) {}
+}
+
+function removePausedTest(testId) {
+  if (!STATE.user || !testId) return;
+  const map = getPausedMapForUser();
+  if (map[testId]) {
+    delete map[testId];
+    savePausedMapForUser(map);
+  }
+}
+
 function persistActiveTestSnapshot() {
-  if (!ACTIVE_TEST || !STATE.user) { safeRemove("ep_active_cbt_v8"); return; }
-  const snap = {
+  if (!ACTIVE_TEST || !STATE.user || !ACTIVE_TEST.testObj) return;
+  const tid = ACTIVE_TEST.testObj.id;
+  const map = getPausedMapForUser();
+  map[tid] = {
     user_id: STATE.user.user_id,
     attempt_id: ACTIVE_TEST.attempt_id,
     attempt_number: ACTIVE_TEST.attempt_number,
@@ -2799,23 +2829,19 @@ function persistActiveTestSnapshot() {
     review: ACTIVE_TEST.review,
     timeLeftSec: ACTIVE_TEST.timeLeftSec,
     totalSec: ACTIVE_TEST.totalSec,
-    paused: ACTIVE_TEST.paused,
+    paused: true,
     savedAt: Date.now()
   };
-  safeSet("ep_active_cbt_v8", JSON.stringify(snap));
+  savePausedMapForUser(map);
 }
 
-function restoreActiveTestIfSaved() {
-  if (!STATE.user) return false;
-  const raw = safeGet("ep_active_cbt_v8", "");
-  if (!raw) return false;
+function restorePausedTestById(testId) {
+  if (!STATE.user || !testId) return false;
+  const map = getPausedMapForUser();
+  const snap = map[testId];
+  if (!snap || !Array.isArray(snap.questions) || !snap.questions.length) return false;
   try {
-    const snap = JSON.parse(raw);
-    if (!snap || snap.user_id !== STATE.user.user_id || !Array.isArray(snap.questions) || !snap.questions.length) return false;
     const exam = EXAMS.find(e => e.id === snap.examId) || getCurrentExam();
-    // Deduct wall-clock elapsed time while app was closed (if not paused)
-    const awaySec = snap.paused ? 0 : Math.max(0, Math.floor((Date.now() - (snap.savedAt || Date.now())) / 1000));
-    const remTime = Math.max(1, (snap.timeLeftSec || 60) - awaySec);
     ACTIVE_TEST = {
       attempt_id: snap.attempt_id,
       attempt_number: snap.attempt_number,
@@ -2827,36 +2853,36 @@ function restoreActiveTestIfSaved() {
       answers: snap.answers || {},
       visited: snap.visited || { 0: true },
       review: snap.review || {},
-      timeLeftSec: remTime,
-      totalSec: snap.totalSec || (snap.testObj.durationMin * 60),
-      paused: !!snap.paused,
+      timeLeftSec: Math.max(1, snap.timeLeftSec || 60),
+      totalSec: snap.totalSec || ((snap.testObj.durationMin || 30) * 60),
+      paused: false,
       timerHandle: null
     };
+    persistActiveTestSnapshot();
     document.getElementById("cbtTestTitle").textContent = ACTIVE_TEST.testObj.title;
     document.getElementById("cbtTestSub").textContent = `${exam.name} • Attempt #${ACTIVE_TEST.attempt_number} (Resumed)`;
     document.getElementById("cbtMarksInfo").textContent = `+${exam.posMarks} / -${exam.negMarks}`;
     document.getElementById("cbtOverlay").classList.remove("hidden");
     renderCurrentQuestion();
     startCbtTimer();
-    showToast("▶ Test resumed from where you left off!");
+    showToast("▶ Test resumed!");
     return true;
   } catch (e) { return false; }
+}
+
+function restoreActiveTestIfSaved() {
+  const map = getPausedMapForUser();
+  const keys = Object.keys(map);
+  if (!keys.length) return false;
+  const latestKey = keys.sort((a, b) => (map[b].savedAt || 0) - (map[a].savedAt || 0))[0];
+  return restorePausedTestById(latestKey);
 }
 
 function startTest(testObj, isReattempt = false, customQuestions = null) {
   try {
     if (!STATE.user) { showToast("⚠️ Pehle Log In karein"); return; }
-    // If user clicks Start/Resume on the exact test currently paused in storage, resume it!
-    if (!isReattempt && !customQuestions) {
-      const savedRaw = safeGet("ep_active_cbt_v8", "");
-      if (savedRaw) {
-        try {
-          const snap = JSON.parse(savedRaw);
-          if (snap && snap.user_id === STATE.user.user_id && snap.testObj && snap.testObj.id === testObj.id) {
-            if (restoreActiveTestIfSaved()) return;
-          }
-        } catch (e) {}
-      }
+    if (!isReattempt && !customQuestions && testObj && testObj.id) {
+      if (restorePausedTestById(testObj.id)) return;
     }
     const exam = getCurrentExam();
     let questions = customQuestions || buildQuestionsForTest(exam, testObj);
@@ -2864,6 +2890,7 @@ function startTest(testObj, isReattempt = false, customQuestions = null) {
       throw new Error("Questions could not be generated for this test.");
     }
     if (isReattempt) {
+      removePausedTest(testObj.id);
       questions = questions.map(q => {
         const order = [0,1,2,3].sort(() => Math.random() - 0.5);
         return { ...q, optionsEn: order.map(i=>q.optionsEn[i]), optionsHi: order.map(i=>q.optionsHi[i]), correctIndex: order.indexOf(q.correctIndex) };
@@ -2978,7 +3005,7 @@ function submitTestFinal() {
   const pctScore = maxScore > 0 ? (rawScore / maxScore) * 100 : 0;
   const rec = { attempt_id: ACTIVE_TEST.attempt_id, user_id: STATE.user.user_id, test_id: testObj.id, test_title: testObj.title, exam_id: exam.id, exam_name: exam.name, attempt_number: ACTIVE_TEST.attempt_number, is_reattempt: ACTIVE_TEST.is_reattempt, score: rawScore, max_score: maxScore, correct, wrong, skipped, accuracy, elapsed_sec: elapsed, time_taken: `${Math.floor(elapsed/60)}m ${elapsed%60}s`, rank: Math.max(1, Math.round((100 - Math.max(0, pctScore)) * 42) + 1), percentile: Math.min(99.9, Math.max(12.5, Number((pctScore * 0.98 + 1.5).toFixed(1)))), passed: pctScore >= 60, date: new Date().toLocaleString("en-IN"), chapterStats, questions, answers };
   STATE.attempts.push(rec); saveState(); syncAttemptToSupabase(rec);
-  safeRemove("ep_active_cbt_v8"); ACTIVE_TEST = null; document.getElementById("cbtOverlay").classList.add("hidden"); renderMainContent(); openResultModal(rec.attempt_id);
+  if (testObj && testObj.id) removePausedTest(testObj.id); ACTIVE_TEST = null; document.getElementById("cbtOverlay").classList.add("hidden"); renderMainContent(); openResultModal(rec.attempt_id);
 }
 
 function openResultModal(attemptId) {
