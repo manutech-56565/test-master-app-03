@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="100% FREE Online CBT Mock Test Platform for RRB, SSC & UPSSSC Exams (2026 Pattern)">
-<title>ExamPrep Online FREE v4 — Hard Logical Reasoning & DI CBT</title>
+<title>ExamPrep Online FREE v7 — Previous Button & Formula-Executed Solutions</title>
 <style>
   :root {
     --primary: #0ea5e9;
@@ -140,8 +140,10 @@
   .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 11px; text-align: center; }
   .stat-val { font-size: 19px; font-weight: 800; color: #0f172a; }
   .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 600; }
-  .sol-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 11px; margin-top: 10px; font-size: 13px; }
-  .sol-trick { background: #eff6ff; border-left: 4px solid #2563eb; padding: 8px 10px; margin-top: 8px; border-radius: 6px; font-size: 12.5px; }
+  .sol-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 11px; margin-top: 10px; font-size: 13px; }
+  .sol-formula { background: #fef3c7; border-left: 4px solid #d97706; padding: 8px 10px; border-radius: 6px; font-size: 12.5px; margin-bottom: 8px; color: #78350f; }
+  .sol-detail { background: #f0fdf4; border-left: 4px solid #059669; padding: 8px 10px; border-radius: 6px; font-size: 13px; margin-bottom: 8px; color: #064e3b; line-height: 1.6; }
+  .sol-trick { background: #eff6ff; border-left: 4px solid #2563eb; padding: 8px 10px; border-radius: 6px; font-size: 12.5px; color: #1e3a8a; }
   .sol-meta { font-size: 11px; font-weight: 700; color: #92400e; background: #fef3c7; display: inline-block; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; }
   .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
   .chip { padding: 6px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 700; background: #e2e8f0; color: #334155; flex: 0 0 auto; }
@@ -174,17 +176,17 @@
     <p style="font-size:12.5px;color:var(--muted);">Railway (RRB) • SSC • UPSSSC Online CBT & Hard DI Platform</p>
 
     <div class="auth-tabs">
-      <button id="tabLoginBtn" class="auth-tab-btn active" onclick="switchAuthTab('login')">🔐 Log In</button>
-      <button id="tabSignupBtn" class="auth-tab-btn" onclick="switchAuthTab('signup')">📝 Sign Up</button>
+      <button id="tabSignupBtn" class="auth-tab-btn active" onclick="switchAuthTab('signup')">1️⃣ Sign Up</button>
+      <button id="tabLoginBtn" class="auth-tab-btn" onclick="switchAuthTab('login')">2️⃣ Log In</button>
     </div>
 
     <div class="free-banner">
-      ✅ 100% FREE Forever — Zero Paywall, Zero Subscription.<br>
-      🔑 Apne Mobile Number (Login ID) aur Password se turant login karein.
+      ✅ 100% FREE Forever — Step 1: Sign Up → Step 2: Log In.<br>
+      🔒 Single-Device Lock: Ek ID/Password sirf 1 device par chalega.
     </div>
 
     <!-- LOGIN FORM -->
-    <div id="loginForm">
+    <div id="loginForm" class="hidden">
       <label class="field-label">Login ID (10-Digit Mobile Number)</label>
       <div class="phone-row">
         <div class="cc-box">+91</div>
@@ -202,7 +204,7 @@
     </div>
 
     <!-- SIGN UP FORM -->
-    <div id="signupForm" class="hidden">
+    <div id="signupForm">
       <label class="field-label">Full Name</label>
       <input type="text" id="suName" class="input-box" style="margin-bottom:10px;" placeholder="e.g. Rahul Verma">
 
@@ -300,6 +302,7 @@
   </div>
   <div id="cbtBody" class="cbt-body"></div>
   <div class="cbt-footer">
+    <button id="cbtPrevBtn" class="btn btn-outline btn-sm" onclick="prevQuestion()">← Previous</button>
     <button class="btn btn-outline btn-sm" onclick="clearCurrentAnswer()">Clear</button>
     <button class="btn btn-sm" style="background:var(--purple);color:#fff;" onclick="markForReviewNext()">Review & Next</button>
     <button class="btn btn-primary btn-sm" onclick="saveAndNext()">Save & Next →</button>
@@ -906,10 +909,10 @@ function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 /* ============================================================================
    4. STRICT CHAPTER-MAPPED NON-DI GENERATORS (PERMUTED BY testNum!)
    ============================================================================ */
-let GLOBAL_USED_FP = new Set(JSON.parse(safeGet("ep12_used_fp", "[]")));
+let GLOBAL_USED_FP = new Set(JSON.parse(safeGet("ep13_used_fp", "[]")));
 const TEST_REGISTRY = {};
 function shortHash(str) { let h = 0x811c9dc5; for (let i=0;i<str.length;i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h>>>0).toString(36); }
-function persistFP() { if (GLOBAL_USED_FP.size > 16000) GLOBAL_USED_FP = new Set(Array.from(GLOBAL_USED_FP).slice(-9000)); safeSet("ep12_used_fp", JSON.stringify(Array.from(GLOBAL_USED_FP))); }
+function persistFP() { if (GLOBAL_USED_FP.size > 16000) GLOBAL_USED_FP = new Set(Array.from(GLOBAL_USED_FP).slice(-9000)); safeSet("ep13_used_fp", JSON.stringify(Array.from(GLOBAL_USED_FP))); }
 function hashStr(s) { let h = 17; for (let i=0;i<s.length;i++) h=(h*37+s.charCodeAt(i))%1000003; return h; }
 function rng(seed, mod, add=0) { return (((seed % mod) + mod) % mod) + add; }
 
@@ -917,83 +920,263 @@ function chMathsRouter(chap, v, s) {
   const c = chap.toLowerCase();
   if (c.includes("number system") || c.includes("bodmas") || c.includes("decimal") || c.includes("whole") || c.includes("square")) {
     const t = v % 3;
-    if (t === 0) { const base=[7,3,2,8][rng(s,4)], exp=43+rng(s+2,45), rem=exp%4||4, u=Math.pow(base,rem)%10; return { en:`Find the unit digit of (${130+base})^${exp}.`, hi:`(${130+base})^${exp} का इकाई अंक क्या होगा?`, oE:[`${u}`,`${(u+2)%10}`,`${(u+4)%10}`,`${(u+6)%10}`], oH:[`${u}`,`${(u+2)%10}`,`${(u+4)%10}`,`${(u+6)%10}`], ans:0, sE:`Cyclicity of ${base} is 4; ${exp} mod 4 ⇒ power ${rem} ⇒ unit digit ${u}.`, sH:`इकाई अंक = ${u}।`, trE:`Divide power by 4.`, trH:`घात को 4 से भाग दें।` }; }
-    if (t === 1) { const n=15+rng(s,14), rem=6+rng(s+3,6); return { en:`A number divided by ${n*4} leaves remainder ${rem+n}. What remainder will it leave when divided by ${n}?`, hi:`किसी संख्या को ${n*4} से भाग देने पर शेष ${rem+n} बचता है। ${n} से भाग देने पर शेष क्या बचेगा?`, oE:[`${(rem+2)%n}`,`${rem%n}`,`${(rem+4)%n}`,`${(rem+1)%n}`], oH:[`${(rem+2)%n}`,`${rem%n}`,`${(rem+4)%n}`,`${(rem+1)%n}`], ans:1, sE:`Divide ${rem+n} directly by ${n} ⇒ remainder = ${rem%n}.`, sH:`सीधे ${rem+n} को ${n} से भाग दें ⇒ शेष = ${rem%n}।`, trE:`Divide old remainder by new divisor.`, trH:`पुराने शेष को नए भाजक से भाग दें।` }; }
-    const a=14+rng(s,9), b=5+rng(s+1,5), c=3+rng(s+2,4), val=a*c+(b*6)/3-b;
-    return { en:`Evaluate using BODMAS: ${a} × ${c} + (${b*6} ÷ 3) − ${b}`, hi:`BODMAS से मान ज्ञात करें: ${a} × ${c} + (${b*6} ÷ 3) − ${b}`, oE:[`${val+5}`,`${val-4}`,`${val}`,`${val+11}`], oH:[`${val+5}`,`${val-4}`,`${val}`,`${val+11}`], ans:2, sE:`${a*c} + ${b*2} − ${b} = ${val}.`, sH:`परिणाम = ${val}।`, trE:`Bracket → Division → Multiply.`, trH:`कोष्ठक → भाग → गुणा।` };
+    if (t === 0) {
+      const base=[7,3,2,8][rng(s,4)], exp=43+rng(s+2,45), qDiv=Math.floor(exp/4), rem=exp%4||4, pwrVal=Math.pow(base,rem), u=pwrVal%10;
+      return {
+        en:`Find the unit digit of (${130+base})^${exp}.`, hi:`(${130+base})^${exp} का इकाई अंक क्या होगा?`,
+        oE:[`${u}`,`${(u+2)%10}`,`${(u+4)%10}`,`${(u+6)%10}`], oH:[`${u}`,`${(u+2)%10}`,`${(u+4)%10}`,`${(u+6)%10}`], ans:0,
+        sE:`Step 1 (Given): Base = ${130+base} (unit digit = ${base}), Exponent = ${exp}.\nStep 2 (Apply Cyclicity Formula): Cyclicity of ${base} is 4 ⇒ Divide exponent by 4: ${exp} = 4 × ${qDiv} + ${exp%4}.\nStep 3 (Execute Power): Effective power = ${rem} ⇒ (${base})^${rem} = ${pwrVal}.\nStep 4 (Extract Unit Digit): Last digit of ${pwrVal} = ${u}.`,
+        sH:`चरण 1 (दिया है): आधार = ${130+base} (इकाई अंक = ${base}), घात = ${exp}।\nचरण 2 (चक्रीयता सूत्र): ${base} की चक्रीयता 4 है ⇒ ${exp} ÷ 4 करने पर भागफल = ${qDiv}, शेषफल = ${exp%4}।\nचरण 3 (मान रखें): प्रभावी घात = ${rem} ⇒ (${base})^${rem} = ${pwrVal}।\nचरण 4 (अंतिम मान): ${pwrVal} का इकाई अंक = ${u}।`,
+        trE:`Divide exponent by 4 and raise only the base's last digit to the remainder (use 4 if remainder is 0).`, trH:`घात को 4 से भाग दें और आधार के इकाई अंक पर शेषफल की घात लगाएं।`
+      };
+    }
+    if (t === 1) {
+      const n=15+rng(s,14), div1=n*4, oldR=6+rng(s+3,6)+n, q2=Math.floor(oldR/n), newR=oldR%n;
+      return {
+        en:`A number divided by ${div1} leaves remainder ${oldR}. What remainder will it leave when divided by ${n}?`, hi:`किसी संख्या को ${div1} से भाग देने पर शेष ${oldR} बचता है। ${n} से भाग देने पर शेष क्या बचेगा?`,
+        oE:[`${(newR+2)%n}`,`${newR}`,`${(newR+4)%n}`,`${(newR+1)%n}`], oH:[`${(newR+2)%n}`,`${newR}`,`${(newR+4)%n}`,`${(newR+1)%n}`], ans:1,
+        sE:`Step 1 (Write Division Formula): Number N = ${div1}k + ${oldR}.\nStep 2 (Check Divisibility): Since ${div1} = ${n} × 4 is completely divisible by ${n}, rewrite N = ${n}(4k) + ${oldR}.\nStep 3 (Execute Division on Remainder): Divide ${oldR} by ${n} ⇒ ${oldR} = (${n} × ${q2}) + ${newR}.\nStep 4 (Result): Final Remainder = ${newR}.`,
+        sH:`चरण 1 (विभाजन सूत्र): संख्या N = ${div1}k + ${oldR}।\nचरण 2 (विभाज्यता): ${div1} = ${n} × 4, जो ${n} से पूर्णतः विभाज्य है।\nचरण 3 (शेषफल पर सूत्र लागू करें): ${oldR} ÷ ${n} ⇒ ${oldR} = (${n} × ${q2}) + ${newR}।\nचरण 4 (परिणाम): नया शेषफल = ${newR}।`,
+        trE:`When old divisor is a multiple of new divisor, simply compute (Old Remainder mod New Divisor).`, trH:`पुराने शेषफल को सीधे नए भाजक से भाग दें।`
+      };
+    }
+    const a=14+rng(s,9), b=5+rng(s+1,5), c=3+rng(s+2,4), brVal=(b*6)/3, mulVal=a*c, addVal=mulVal+brVal, val=addVal-b;
+    return {
+      en:`Evaluate using BODMAS: ${a} × ${c} + (${b*6} ÷ 3) − ${b}`, hi:`BODMAS से मान ज्ञात करें: ${a} × ${c} + (${b*6} ÷ 3) − ${b}`,
+      oE:[`${val+5}`,`${val-4}`,`${val}`,`${val+11}`], oH:[`${val+5}`,`${val-4}`,`${val}`,`${val+11}`], ans:2,
+      sE:`Step 1 (Solve Bracket First): (${b*6} ÷ 3) = ${brVal}.\nStep 2 (Execute Multiplication): ${a} × ${c} = ${mulVal}.\nStep 3 (Substitute & Add): ${mulVal} + ${brVal} − ${b} = ${addVal} − ${b}.\nStep 4 (Subtract): ${addVal} − ${b} = ${val}.`,
+      sH:`चरण 1 (कोष्ठक हल करें): (${b*6} ÷ 3) = ${brVal}।\nचरण 2 (गुणा करें): ${a} × ${c} = ${mulVal}।\nचरण 3 (जोड़ें): ${mulVal} + ${brVal} = ${addVal}।\nचरण 4 (घटाएं): ${addVal} − ${b} = ${val}।`,
+      trE:`Follow strict BODMAS order: Bracket → Division → Multiplication → Addition → Subtraction.`, trH:`क्रम याद रखें: कोष्ठक → भाग → गुणा → जोड़ → घटाव।`
+    };
   }
   if (c.includes("lcm") || c.includes("hcf")) {
-    const hcf = [6,8,12,15][rng(s,4)], lcm = hcf*15, n1 = hcf*3, n2 = hcf*5;
-    return { en:`HCF and LCM of two numbers are ${hcf} and ${lcm}. If one number is ${n1}, find the other.`, hi:`दो संख्याओं का HCF ${hcf} और LCM ${lcm} है। एक संख्या ${n1} है, तो दूसरी संख्या ज्ञात करें।`, oE:[`${n2}`,`${n2+hcf}`,`${n2-hcf}`,`${n2+2*hcf}`], oH:[`${n2}`,`${n2+hcf}`,`${n2-hcf}`,`${n2+2*hcf}`], ans:0, sE:`N2 = (HCF×LCM)/N1 = ${n2}.`, sH:`दूसरी संख्या = ${n2}।`, trE:`N1×N2 = HCF×LCM.`, trH:`N1×N2 = HCF×LCM।` };
+    const hcf = [6,8,12,15][rng(s,4)], lcm = hcf*15, n1 = hcf*3, prod = hcf*lcm, n2 = prod/n1;
+    return {
+      en:`HCF and LCM of two numbers are ${hcf} and ${lcm}. If one number is ${n1}, find the other.`, hi:`दो संख्याओं का HCF ${hcf} और LCM ${lcm} है। एक संख्या ${n1} है, तो दूसरी संख्या ज्ञात करें।`,
+      oE:[`${n2}`,`${n2+hcf}`,`${n2-hcf}`,`${n2+2*hcf}`], oH:[`${n2}`,`${n2+hcf}`,`${n2-hcf}`,`${n2+2*hcf}`], ans:0,
+      sE:`Step 1 (Given): HCF = ${hcf}, LCM = ${lcm}, First Number (N₁) = ${n1}.\nStep 2 (Formula): N₁ × N₂ = HCF × LCM ⇒ N₂ = (HCF × LCM) / N₁.\nStep 3 (Substitute Values): N₂ = (${hcf} × ${lcm}) / ${n1} = ${prod} / ${n1}.\nStep 4 (Execute Division): N₂ = ${n2}.`,
+      sH:`चरण 1 (दिया है): HCF = ${hcf}, LCM = ${lcm}, पहली संख्या (N₁) = ${n1}।\nचरण 2 (सूत्र): N₂ = (HCF × LCM) / N₁।\nचरण 3 (मान रखें): N₂ = (${hcf} × ${lcm}) / ${n1} = ${prod} / ${n1}।\nचरण 4 (भाग दें): N₂ = ${n2}।`,
+      trE:`Cancel common factor (${n1}/${hcf} = 3), then simply divide ${lcm} / 3 = ${n2}.`, trH:`सीधे काटें: ${n1}/${hcf} = 3 ⇒ ${lcm} ÷ 3 = ${n2}।`
+    };
   }
   if (c.includes("ratio") || c.includes("age")) {
-    const mix = 50 + rng(s,5)*10, addW = mix/5;
-    return { en:`A ${mix} L milk-water mixture has ratio 4:1. How many litres of water must be added to make the ratio 2:1?`, hi:`${mix} लीटर दूध-पानी मिश्रण में अनुपात 4:1 है। अनुपात 2:1 बनाने हेतु कितना पानी मिलाना होगा?`, oE:[`${addW} L`,`${addW+4} L`,`${addW-2} L`,`${addW*2} L`], oH:[`${addW} लीटर`,`${addW+4} लीटर`,`${addW-2} लीटर`,`${addW*2} लीटर`], ans:0, sE:`Milk is constant (4 units). Water increases from 1 to 2 units = +${addW} L.`, sH:`पानी = +${addW} लीटर।`, trE:`Equate unchanged component.`, trH:`स्थिर घटक का अनुपात समान रखें।` };
+    const mix = 50 + rng(s,5)*10, milk = (mix*4)/5, water = mix/5, newWater = milk/2, addW = newWater - water;
+    return {
+      en:`A ${mix} L milk-water mixture has ratio 4:1. How many litres of water must be added to make the ratio 2:1?`, hi:`${mix} लीटर दूध-पानी मिश्रण में अनुपात 4:1 है। अनुपात 2:1 बनाने हेतु कितना पानी मिलाना होगा?`,
+      oE:[`${addW} L`,`${addW+4} L`,`${addW-2} L`,`${addW*2} L`], oH:[`${addW} लीटर`,`${addW+4} लीटर`,`${addW-2} लीटर`,`${addW*2} लीटर`], ans:0,
+      sE:`Step 1 (Initial Quantities): Total = ${mix} L in ratio 4 : 1 (Sum = 5 parts).\nMilk = (4/5) × ${mix} = ${milk} L; Water = (1/5) × ${mix} = ${water} L.\nStep 2 (Set Up Equation): Let x L water be added. Milk remains ${milk} L ⇒ ${milk} / (${water} + x) = 2 / 1.\nStep 3 (Execute Cross-Multiplication): ${milk} = 2(${water} + x) ⇒ ${milk} = ${2*water} + 2x ⇒ 2x = ${milk - 2*water}.\nStep 4 (Solve): x = ${milk - 2*water} / 2 = ${addW} L.`,
+      sH:`चरण 1 (प्रारंभिक मात्रा): दूध = (4/5)×${mix} = ${milk} ली, पानी = (1/5)×${mix} = ${water} ली।\nचरण 2 (समीकरण): माना x ली पानी मिलाया गया ⇒ ${milk} / (${water} + x) = 2 / 1।\nचरण 3 (तिर्यक गुणा): ${milk} = ${2*water} + 2x ⇒ 2x = ${milk - 2*water}।\nचरण 4 (हल): x = ${addW} लीटर।`,
+      trE:`Equate unchanged Milk ratio: 4:1 → 4:2 (multiply 2:1 by 2). Water increases by +1 unit = ${mix}/5 = ${addW} L.`, trH:`दूध समान रखें: 4:1 → 4:2। पानी +1 इकाई बढ़ा = ${mix}/5 = ${addW} लीटर।`
+    };
   }
   if (c.includes("average") && !c.includes("si-")) {
-    const n=9+rng(s,5), oldW=50+rng(s+1,10), inc=1.5+rng(s+2,3)*0.5, nw=(oldW+n*inc).toFixed(1);
-    return { en:`Average weight of ${n} persons rises by ${inc} kg when a ${oldW} kg person is replaced. Find the new person's weight.`, hi:`${n} व्यक्तियों का औसत भार ${inc} किग्रा बढ़ता है जब ${oldW} किग्रा के व्यक्ति को बदला जाता है। नए व्यक्ति का भार क्या है?`, oE:[`${nw} kg`,`${(Number(nw)-4).toFixed(1)} kg`,`${(Number(nw)+5).toFixed(1)} kg`,`${oldW+inc} kg`], oH:[`${nw} किग्रा`,`${(Number(nw)-4).toFixed(1)} किग्रा`,`${(Number(nw)+5).toFixed(1)} किग्रा`,`${oldW+inc} किग्रा`], ans:0, sE:`${oldW} + (${n}×${inc}) = ${nw} kg.`, sH:`नया भार = ${nw} किग्रा।`, trE:`Old + N×Change.`, trH:`पुराना + N×वृद्धि।` };
+    const n=9+rng(s,5), oldW=50+rng(s+1,10), inc=1.5+rng(s+2,3)*0.5, extra=Number((n*inc).toFixed(1)), nw=(oldW+extra).toFixed(1);
+    return {
+      en:`Average weight of ${n} persons rises by ${inc} kg when a ${oldW} kg person is replaced. Find the new person's weight.`, hi:`${n} व्यक्तियों का औसत भार ${inc} किग्रा बढ़ता है जब ${oldW} किग्रा के व्यक्ति को बदला जाता है। नए व्यक्ति का भार क्या है?`,
+      oE:[`${nw} kg`,`${(Number(nw)-4).toFixed(1)} kg`,`${(Number(nw)+5).toFixed(1)} kg`,`${oldW+inc} kg`], oH:[`${nw} किग्रा`,`${(Number(nw)-4).toFixed(1)} किग्रा`,`${(Number(nw)+5).toFixed(1)} किग्रा`,`${oldW+inc} किग्रा`], ans:0,
+      sE:`Step 1 (Given): Number of persons (N) = ${n}, Replaced weight = ${oldW} kg, Increase in average = +${inc} kg.\nStep 2 (Formula): New Weight = Old Weight + (N × Average Increase).\nStep 3 (Substitute Values): New Weight = ${oldW} + (${n} × ${inc}).\nStep 4 (Execute Calculation): ${oldW} + ${extra} = ${nw} kg.`,
+      sH:`चरण 1 (दिया है): व्यक्ति (N) = ${n}, पुराना भार = ${oldW} किग्रा, औसत वृद्धि = +${inc} किग्रा।\nचरण 2 (सूत्र): नया भार = पुराना भार + (N × औसत वृद्धि)।\nचरण 3 (मान रखें): नया भार = ${oldW} + (${n} × ${inc}) = ${oldW} + ${extra}।\nचरण 4 (परिणाम): ${nw} किग्रा।`,
+      trE:`Total extra weight brought in = N × Avg Increase = ${n} × ${inc} = ${extra} kg ⇒ Add to ${oldW}.`, trH:`कुल अतिरिक्त भार = ${n} × ${inc} = ${extra} किग्रा को ${oldW} में जोड़ें।`
+    };
   }
   if (c.includes("percentage")) {
-    const w=[54,56,58,60][rng(s,4)], m=2*w-100, tot=(25+rng(s+1,7)*5)*100, diff=(tot*m)/100;
-    return { en:`In a two-candidate election, the winner got ${w}% valid votes and won by ${diff} votes. Find total valid votes.`, hi:`दो उम्मीदवारों के चुनाव में विजेता को ${w}% मत मिले और वह ${diff} मतों से जीता। कुल वैध मत ज्ञात कीजिए।`, oE:[`${tot}`,`${tot+500}`,`${tot-400}`,`${tot+800}`], oH:[`${tot}`,`${tot+500}`,`${tot-400}`,`${tot+800}`], ans:0, sE:`${m}% = ${diff} ⇒ 100% = ${tot}.`, sH:`कुल मत = ${tot}।`, trE:`Margin% = 2W - 100.`, trH:`अंतर% = 2W - 100।` };
+    const w=[54,56,58,60][rng(s,4)], l=100-w, m=w-l, tot=(25+rng(s+1,7)*5)*100, diff=(tot*m)/100;
+    return {
+      en:`In a two-candidate election, the winner got ${w}% valid votes and won by ${diff} votes. Find total valid votes.`, hi:`दो उम्मीदवारों के चुनाव में विजेता को ${w}% मत मिले और वह ${diff} मतों से जीता। कुल वैध मत ज्ञात कीजिए।`,
+      oE:[`${tot}`,`${tot+500}`,`${tot-400}`,`${tot+800}`], oH:[`${tot}`,`${tot+500}`,`${tot-400}`,`${tot+800}`], ans:0,
+      sE:`Step 1 (Find Loser %): Winner = ${w}% ⇒ Loser = 100% − ${w}% = ${l}%.\nStep 2 (Winning Margin %): Margin = ${w}% − ${l}% = ${m}%.\nStep 3 (Apply Formula): ${m}% of Total = ${diff} ⇒ Total = (${diff} / ${m}) × 100.\nStep 4 (Execute Calculation): Total = ${diff/m} × 100 = ${tot} votes.`,
+      sH:`चरण 1 (उपविजेता%): 100% − ${w}% = ${l}%।\nचरण 2 (जीत का अंतर%): ${w}% − ${l}% = ${m}%।\nचरण 3 (सूत्र में मान रखें): कुल मत = (${diff} / ${m}) × 100।\nचरण 4 (गणना): ${diff/m} × 100 = ${tot} मत।`,
+      trE:`Direct Margin% = (2W − 100)% = ${m}% ⇒ Divide ${diff} by ${m} and multiply by 100.`, trH:`अंतर% = (2W − 100)% = ${m}% ⇒ (${diff}/${m})×100 = ${tot}।`
+    };
   }
   if (c.includes("profit") || c.includes("discount")) {
     const t = v % 3;
-    if (t === 0) { const wt=[800,850,900][rng(s,3)], m=[10,15,20][rng(s+2,3)], sp=1000*(1+m/100), prof=(((sp-wt)/wt)*100).toFixed(2); return { en:`A dishonest trader marks goods ${m}% above CP and uses a ${wt} g weight instead of 1 kg. Find actual profit %.`, hi:`बेईमान व्यापारी ${m}% अधिक अंकित करता है और 1 किग्रा के बजाय ${wt} ग्राम का बाट उपयोग करता है। वास्तविक लाभ% ज्ञात कीजिए।`, oE:[`${prof}%`,`${(Number(prof)+6.2).toFixed(2)}%`,`${(Number(prof)-4.1).toFixed(2)}%`,`${m+10}%`], oH:[`${prof}%`,`${(Number(prof)+6.2).toFixed(2)}%`,`${(Number(prof)-4.1).toFixed(2)}%`,`${m+10}%`], ans:0, sE:`[(${sp}-${wt})/${wt}]×100 = ${prof}%.`, sH:`वास्तविक लाभ = ${prof}%।`, trE:`[(SP-wt)/wt]×100.`, trH:`[(SP-wt)/wt]×100।` }; }
-    if (t === 1) { const p=[12,15,20,25][rng(s,4)], sp=(5+rng(s+1,5))*1200, loss=((p*p)/100).toFixed(2); return { en:`Two items are sold at ₹${sp} each, one at ${p}% gain and the other at ${p}% loss. Find net gain/loss %.`, hi:`दो वस्तुएं प्रत्येक ₹${sp} में बेची गईं—एक पर ${p}% लाभ, दूसरी पर ${p}% हानि। कुल लाभ/हानि%?`, oE:[`${loss}% Profit`,`${loss}% Loss`,`No Profit No Loss`,`${(Number(loss)*2).toFixed(2)}% Loss`], oH:[`${loss}% लाभ`,`${loss}% हानि`,`न लाभ न हानि`,`${(Number(loss)*2).toFixed(2)}% हानि`], ans:1, sE:`Net Loss% = x²/100 = ${loss}% Loss.`, sH:`हमेशा x²/100% हानि = ${loss}% हानि।`, trE:`x²/100% Loss.`, trH:`x²/100% हानि।` }; }
-    const mp=900+rng(s,7)*100, d1=[10,15,20][rng(s+1,3)], sp=mp*(1-d1/100)*0.9, cp=(sp/1.2).toFixed(1);
-    return { en:`After successive discounts of ${d1}% and 10% on MP ₹${mp}, a seller earns 20% profit. Find CP.`, hi:`₹${mp} अंकित मूल्य पर ${d1}% और 10% छूट के बाद भी 20% लाभ होता है। क्रय मूल्य ज्ञात कीजिए।`, oE:[`₹${(Number(cp)+30).toFixed(1)}`,`₹${(Number(cp)-20).toFixed(1)}`,`₹${cp}`,`₹${(Number(cp)+50).toFixed(1)}`], oH:[`₹${(Number(cp)+30).toFixed(1)}`,`₹${(Number(cp)-20).toFixed(1)}`,`₹${cp}`,`₹${(Number(cp)+50).toFixed(1)}`], ans:2, sE:`SP=${sp.toFixed(1)} ⇒ CP=SP/1.2=₹${cp}.`, sH:`CP = ₹${cp}।`, trE:`CP = MP(1-d1)(1-d2)/(1+P%).`, trH:`CP = MP(1-d1)(1-d2)/(1+लाभ%)।` };
+    if (t === 0) {
+      const wt=[800,850,900][rng(s,3)], m=[10,15,20][rng(s+2,3)], sp=1000*(1+m/100), gain=sp-wt, prof=((gain/wt)*100).toFixed(2);
+      return {
+        en:`A dishonest trader marks goods ${m}% above CP and uses a ${wt} g weight instead of 1 kg. Find actual profit %.`, hi:`बेईमान व्यापारी ${m}% अधिक अंकित करता है और 1 किग्रा के बजाय ${wt} ग्राम का बाट उपयोग करता है। वास्तविक लाभ% ज्ञात कीजिए।`,
+        oE:[`${prof}%`,`${(Number(prof)+6.2).toFixed(2)}%`,`${(Number(prof)-4.1).toFixed(2)}%`,`${m+10}%`], oH:[`${prof}%`,`${(Number(prof)+6.2).toFixed(2)}%`,`${(Number(prof)-4.1).toFixed(2)}%`,`${m+10}%`], ans:0,
+        sE:`Step 1 (Assume Base Cost): Let CP of 1 g = ₹1 ⇒ Actual Cost for ${wt} g given = ₹${wt}.\nStep 2 (Selling Price Charged): Marked ${m}% above 1000 g ⇒ SP = 1000 × (1 + ${m}/100) = ₹${sp}.\nStep 3 (Apply Profit% Formula): Profit% = [(SP − Actual CP) / Actual CP] × 100 = [(${sp} − ${wt}) / ${wt}] × 100.\nStep 4 (Execute Calculation): (${gain} / ${wt}) × 100 = ${prof}%.`,
+        sH:`चरण 1 (आधार मानें): माना 1 ग्राम का CP = ₹1 ⇒ ${wt} ग्राम का वास्तविक CP = ₹${wt}।\nचरण 2 (विक्रय मूल्य): 1000 पर ${m}% वृद्धि ⇒ SP = 1000 × (1 + ${m}/100) = ₹${sp}।\nचरण 3 (सूत्र में मान रखें): लाभ% = [(${sp} − ${wt}) / ${wt}] × 100 = (${gain} / ${wt}) × 100।\nचरण 4 (गणना): ${prof}%।`,
+        trE:`Direct Ratio: Effective CP = ${wt}, Effective SP = ${sp} ⇒ Profit% = (${gain}/${wt})×100 = ${prof}%.`, trH:`सीधे [(${sp}−${wt})/${wt}]×100 = ${prof}%।`
+      };
+    }
+    if (t === 1) {
+      const p=[12,15,20,25][rng(s,4)], sp=(5+rng(s+1,5))*1200, loss=((p*p)/100).toFixed(2);
+      return {
+        en:`Two items are sold at ₹${sp} each, one at ${p}% gain and the other at ${p}% loss. Find net gain/loss %.`, hi:`दो वस्तुएं प्रत्येक ₹${sp} में बेची गईं—एक पर ${p}% लाभ, दूसरी पर ${p}% हानि। कुल लाभ/हानि%?`,
+        oE:[`${loss}% Profit`,`${loss}% Loss`,`No Profit No Loss`,`${(Number(loss)*2).toFixed(2)}% Loss`], oH:[`${loss}% लाभ`,`${loss}% हानि`,`न लाभ न हानि`,`${(Number(loss)*2).toFixed(2)}% हानि`], ans:1,
+        sE:`Step 1 (Identify Condition): Equal SP = ₹${sp} each, Gain% = +${p}%, Loss% = −${p}%.\nStep 2 (Formula): When SP is identical and Gain% = Loss% = x%, there is ALWAYS a Net Loss = (x² / 100)%.\nStep 3 (Substitute x = ${p}): Net Loss% = (${p} × ${p}) / 100 = ${p*p} / 100.\nStep 4 (Execute): Net Loss = ${loss}%.`,
+        sH:`चरण 1 (स्थिति पहचानें): दोनों का SP समान (₹${sp}) है और लाभ% = हानि% = ${p}%।\nचरण 2 (सूत्र): शुद्ध हानि% = x² / 100।\nचरण 3 (मान रखें): (${p} × ${p}) / 100 = ${p*p} / 100।\nचरण 4 (परिणाम): ${loss}% हानि।`,
+        trE:`Ignore ₹${sp} completely! Directly compute ${p}²/100 = ${loss}% Loss.`, trH:`₹${sp} को अनदेखा करें; सीधे ${p}²/100 = ${loss}% हानि।`
+      };
+    }
+    const mp=900+rng(s,7)*100, d1=[10,15,20][rng(s+1,3)], afterD1=mp*(1-d1/100), sp=Number((afterD1*0.9).toFixed(2)), cp=(sp/1.2).toFixed(1);
+    return {
+      en:`After successive discounts of ${d1}% and 10% on MP ₹${mp}, a seller earns 20% profit. Find CP.`, hi:`₹${mp} अंकित मूल्य पर ${d1}% और 10% छूट के बाद भी 20% लाभ होता है। क्रय मूल्य ज्ञात कीजिए।`,
+      oE:[`₹${(Number(cp)+30).toFixed(1)}`,`₹${(Number(cp)-20).toFixed(1)}`,`₹${cp}`,`₹${(Number(cp)+50).toFixed(1)}`], oH:[`₹${(Number(cp)+30).toFixed(1)}`,`₹${(Number(cp)-20).toFixed(1)}`,`₹${cp}`,`₹${(Number(cp)+50).toFixed(1)}`], ans:2,
+      sE:`Step 1 (Apply 1st Discount ${d1}%): Price₁ = ${mp} × (1 − ${d1}/100) = ${mp} × ${(1-d1/100).toFixed(2)} = ₹${afterD1}.\nStep 2 (Apply 2nd Discount 10%): SP = ${afterD1} × 0.90 = ₹${sp}.\nStep 3 (Apply Profit Formula): SP = CP × (1 + 20/100) ⇒ CP = SP / 1.20.\nStep 4 (Execute Division): CP = ${sp} / 1.20 = ₹${cp}.`,
+      sH:`चरण 1 (प्रथम छूट ${d1}%): ${mp} × ${(1-d1/100).toFixed(2)} = ₹${afterD1}।\nचरण 2 (द्वितीय छूट 10%): SP = ${afterD1} × 0.90 = ₹${sp}।\nचरण 3 (लाभ सूत्र): CP = SP / 1.20।\nचरण 4 (गणना): CP = ${sp} / 1.20 = ₹${cp}।`,
+      trE:`Single-line chain: CP = ${mp} × ${(1-d1/100).toFixed(2)} × 0.9 / 1.2 = ₹${cp}.`, trH:`एक पंक्ति में: ${mp} × ${(1-d1/100).toFixed(2)} × 0.9 ÷ 1.2 = ₹${cp}।`
+    };
   }
   if (c.includes("si-ci") || c.includes("si-average")) {
-    const P=(3+rng(s,5))*5000, R=[8,10,12][rng(s+1,3)], d=(P*R*R)/10000;
-    return { en:`Find the difference between CI and SI on ₹${P} for 2 years at ${R}% p.a.`, hi:`₹${P} पर ${R}% वार्षिक दर से 2 वर्ष के CI व SI का अंतर ज्ञात कीजिए।`, oE:[`₹${d}`,`₹${d+40}`,`₹${d-20}`,`₹${d*2}`], oH:[`₹${d}`,`₹${d+40}`,`₹${d-20}`,`₹${d*2}`], ans:0, sE:`P(R/100)² = ₹${d}.`, sH:`अंतर = ₹${d}।`, trE:`P(R/100)².`, trH:`P(R/100)²।` };
+    const P=(3+rng(s,5))*5000, R=[8,10,12][rng(s+1,3)], r2=R*R, d=(P*r2)/10000;
+    return {
+      en:`Find the difference between CI and SI on ₹${P} for 2 years at ${R}% p.a.`, hi:`₹${P} पर ${R}% वार्षिक दर से 2 वर्ष के CI व SI का अंतर ज्ञात कीजिए।`,
+      oE:[`₹${d}`,`₹${d+40}`,`₹${d-20}`,`₹${d*2}`], oH:[`₹${d}`,`₹${d+40}`,`₹${d-20}`,`₹${d*2}`], ans:0,
+      sE:`Step 1 (Given): Principal (P) = ₹${P}, Rate (R) = ${R}% p.a., Time (T) = 2 years.\nStep 2 (Formula): (CI − SI) for 2 years = P × (R / 100)².\nStep 3 (Substitute Values): Difference = ${P} × (${R}/100) × (${R}/100) = ${P} × (${r2} / 10000).\nStep 4 (Execute Multiplication): ${P/10000} × ${r2} = ₹${d}.`,
+      sH:`चरण 1 (दिया है): मूलधन (P) = ₹${P}, दर (R) = ${R}%, समय = 2 वर्ष।\nचरण 2 (सूत्र): 2 वर्ष का (CI − SI) = P × (R / 100)²।\nचरण 3 (मान रखें): ${P} × (${r2} / 10000)।\nचरण 4 (गणना): ₹${d}।`,
+      trE:`2-yr CI − SI = ${R}% of (${R}% of ₹${P}) = ${R}% of ₹${P*R/100} = ₹${d}.`, trH:`₹${P} का ${R}% (= ₹${P*R/100}) का फिर से ${R}% = ₹${d}।`
+    };
   }
   if (c.includes("time-speed") || c.includes("time-distance")) {
-    const kmh=[54,72,90,108][rng(s,4)], ms=kmh*5/18, tl=150+rng(s+1,5)*25, pl=220+rng(s+2,5)*20, sec=((tl+pl)/ms).toFixed(1);
-    return { en:`A ${tl} m train at ${kmh} km/h crosses a ${pl} m platform. Find crossing time (in seconds).`, hi:`${kmh} किमी/घंटा से चलती ${tl} मी ट्रेन ${pl} मी प्लेटफॉर्म को कितने सेकंड में पार करेगी?`, oE:[`${sec} s`,`${(Number(sec)+4.2).toFixed(1)} s`,`${(Number(sec)-3.0).toFixed(1)} s`,`${(Number(sec)+7.5).toFixed(1)} s`], oH:[`${sec} सेकंड`,`${(Number(sec)+4.2).toFixed(1)} सेकंड`,`${(Number(sec)-3.0).toFixed(1)} सेकंड`,`${(Number(sec)+7.5).toFixed(1)} सेकंड`], ans:0, sE:`Time = (${tl}+${pl})/${ms} = ${sec} s.`, sH:`समय = ${sec} सेकंड।`, trE:`(L_train + L_plat) / (kmh×5/18).`, trH:`कुल लंबाई / चाल(m/s)।` };
+    const kmh=[54,72,90,108][rng(s,4)], ms=kmh*5/18, tl=150+rng(s+1,5)*25, pl=220+rng(s+2,5)*20, totD=tl+pl, sec=(totD/ms).toFixed(1);
+    return {
+      en:`A ${tl} m train at ${kmh} km/h crosses a ${pl} m platform. Find crossing time (in seconds).`, hi:`${kmh} किमी/घंटा से चलती ${tl} मी ट्रेन ${pl} मी प्लेटफॉर्म को कितने सेकंड में पार करेगी?`,
+      oE:[`${sec} s`,`${(Number(sec)+4.2).toFixed(1)} s`,`${(Number(sec)-3.0).toFixed(1)} s`,`${(Number(sec)+7.5).toFixed(1)} s`], oH:[`${sec} सेकंड`,`${(Number(sec)+4.2).toFixed(1)} सेकंड`,`${(Number(sec)-3.0).toFixed(1)} सेकंड`,`${(Number(sec)+7.5).toFixed(1)} सेकंड`], ans:0,
+      sE:`Step 1 (Convert Speed to m/s): Speed = ${kmh} × (5/18) = ${ms} m/s.\nStep 2 (Total Distance): D = Train Length + Platform Length = ${tl} + ${pl} = ${totD} m.\nStep 3 (Apply Formula): Time = Total Distance / Speed = ${totD} / ${ms}.\nStep 4 (Execute Division): Time = ${sec} seconds.`,
+      sH:`चरण 1 (चाल m/s में): ${kmh} × (5/18) = ${ms} मी/से।\nचरण 2 (कुल दूरी): ${tl} + ${pl} = ${totD} मी।\nचरण 3 (सूत्र में मान रखें): समय = दूरी / चाल = ${totD} / ${ms}।\nचरण 4 (भाग दें): ${sec} सेकंड।`,
+      trE:`Memorize 18 km/h = 5 m/s table: ${kmh} km/h = ${ms} m/s ⇒ ${totD} ÷ ${ms} = ${sec} s.`, trH:`${kmh} km/h = ${ms} m/s ⇒ ${totD} ÷ ${ms} = ${sec} सेकंड।`
+    };
   }
   if (c.includes("time-work") || c.includes("pipes")) {
-    const p1=[10,12,15][rng(s,3)], lk=[20,24,30][rng(s+2,3)], net=((p1*lk)/(lk-p1)).toFixed(1);
-    return { en:`An inlet pipe fills a tank in ${p1} hrs, while a leak empties it in ${lk} hrs. If both are open, in how many hours does it fill?`, hi:`एक पाइप टंकी ${p1} घंटे में भरता है और रिसाव ${lk} घंटे में खाली करता है। दोनों खुले होने पर टंकी कितने घंटे में भरेगी?`, oE:[`${net} hrs`,`${(Number(net)+5).toFixed(1)} hrs`,`${(Number(net)-4).toFixed(1)} hrs`,`${(p1+lk)/2} hrs`], oH:[`${net} घंटे`,`${(Number(net)+5).toFixed(1)} घंटे`,`${(Number(net)-4).toFixed(1)} घंटे`,`${(p1+lk)/2} घंटे`], ans:0, sE:`(${p1}×${lk})/(${lk}-${p1}) = ${net} hrs.`, sH:`समय = ${net} घंटे।`, trE:`(F×E)/(E-F).`, trH:`(F×E)/(E-F)।` };
+    const p1=[10,12,15][rng(s,3)], lk=[20,24,30][rng(s+2,3)], prod=p1*lk, diff=lk-p1, net=(prod/diff).toFixed(1);
+    return {
+      en:`An inlet pipe fills a tank in ${p1} hrs, while a leak empties it in ${lk} hrs. If both are open, in how many hours does it fill?`, hi:`एक पाइप टंकी ${p1} घंटे में भरता है और रिसाव ${lk} घंटे में खाली करता है। दोनों खुले होने पर टंकी कितने घंटे में भरेगी?`,
+      oE:[`${net} hrs`,`${(Number(net)+5).toFixed(1)} hrs`,`${(Number(net)-4).toFixed(1)} hrs`,`${(p1+lk)/2} hrs`], oH:[`${net} घंटे`,`${(Number(net)+5).toFixed(1)} घंटे`,`${(Number(net)-4).toFixed(1)} घंटे`,`${(p1+lk)/2} घंटे`], ans:0,
+      sE:`Step 1 (1-Hour Work Rates): Inlet rate = +1/${p1} per hr; Leak rate = −1/${lk} per hr.\nStep 2 (Net Filling Rate): (1/${p1}) − (1/${lk}) = (${lk} − ${p1}) / (${p1} × ${lk}) = ${diff} / ${prod}.\nStep 3 (Apply Time Formula): Time = 1 / Net Rate = (${p1} × ${lk}) / (${lk} − ${p1}) = ${prod} / ${diff}.\nStep 4 (Execute Division): Time = ${net} hours.`,
+      sH:`चरण 1 (1 घंटे का कार्य): भरने की दर = +1/${p1}, खाली करने की दर = −1/${lk}।\nचरण 2 (शुद्ध दर): (1/${p1}) − (1/${lk}) = ${diff} / ${prod}।\nचरण 3 (समय सूत्र): समय = ${prod} / ${diff}।\nचरण 4 (भाग दें): ${net} घंटे।`,
+      trE:`Direct Formula: (F × E) / (E − F) = (${p1}×${lk})/(${lk}−${p1}) = ${net} hrs.`, trH:`सीधा सूत्र: (${p1}×${lk}) / (${lk}−${p1}) = ${net} घंटे।`
+    };
   }
   if (c.includes("algebra") || c.includes("linear")) {
-    const k=3+rng(s,6), val=k*k*k-3*k;
-    return { en:`If x + (1/x) = ${k}, find x³ + (1/x³).`, hi:`यदि x + (1/x) = ${k}, तो x³ + (1/x³) का मान ज्ञात कीजिए।`, oE:[`${val}`,`${val+6}`,`${k*k*k}`,`${val-9}`], oH:[`${val}`,`${val+6}`,`${k*k*k}`,`${val-9}`], ans:0, sE:`k³ - 3k = ${val}.`, sH:`k³ - 3k = ${val}।`, trE:`k³ - 3k.`, trH:`k³ - 3k।` };
+    const k=3+rng(s,6), k3=k*k*k, t3=3*k, val=k3-t3;
+    return {
+      en:`If x + (1/x) = ${k}, find x³ + (1/x³).`, hi:`यदि x + (1/x) = ${k}, तो x³ + (1/x³) का मान ज्ञात कीजिए।`,
+      oE:[`${val}`,`${val+6}`,`${k3}`,`${val-9}`], oH:[`${val}`,`${val+6}`,`${k3}`,`${val-9}`], ans:0,
+      sE:`Step 1 (Given): x + (1/x) = k = ${k}.\nStep 2 (Formula): x³ + (1/x³) = (x + 1/x)³ − 3(x + 1/x) = k³ − 3k.\nStep 3 (Substitute k = ${k}): (${k})³ − 3(${k}) = ${k3} − ${t3}.\nStep 4 (Execute Subtraction): ${k3} − ${t3} = ${val}.`,
+      sH:`चरण 1 (दिया है): k = ${k}।\nचरण 2 (सूत्र): x³ + 1/x³ = k³ − 3k।\nचरण 3 (मान रखें): (${k})³ − 3(${k}) = ${k3} − ${t3}।\nचरण 4 (घटाएं): ${val}।`,
+      trE:`Simply compute k(k² − 3) = ${k} × (${k*k-3}) = ${val}.`, trH:`सीधे k(k² − 3) = ${k} × ${k*k-3} = ${val}।`
+    };
   }
   if (c === "ap") {
-    const a=5+rng(s,8), d=3+rng(s+1,5), n=16+rng(s+2,7), nth=a+(n-1)*d;
-    return { en:`Find the ${n}th term of the AP: ${a}, ${a+d}, ${a+2*d}, ...`, hi:`समांतर श्रेणी ${a}, ${a+d}, ${a+2*d}, ... का ${n}वां पद ज्ञात कीजिए।`, oE:[`${nth}`,`${nth+d}`,`${nth-d}`,`${nth+2*d}`], oH:[`${nth}`,`${nth+d}`,`${nth-d}`,`${nth+2*d}`], ans:0, sE:`a + (n-1)d = ${nth}.`, sH:`${n}वां पद = ${nth}।`, trE:`a + (n-1)d.`, trH:`a + (n-1)d।` };
+    const a=5+rng(s,8), d=3+rng(s+1,5), n=16+rng(s+2,7), mul=(n-1)*d, nth=a+mul;
+    return {
+      en:`Find the ${n}th term of the AP: ${a}, ${a+d}, ${a+2*d}, ...`, hi:`समांतर श्रेणी ${a}, ${a+d}, ${a+2*d}, ... का ${n}वां पद ज्ञात कीजिए।`,
+      oE:[`${nth}`,`${nth+d}`,`${nth-d}`,`${nth+2*d}`], oH:[`${nth}`,`${nth+d}`,`${nth-d}`,`${nth+2*d}`], ans:0,
+      sE:`Step 1 (Identify Parameters): First term (a) = ${a}, Common difference (d) = ${a+d} − ${a} = ${d}, n = ${n}.\nStep 2 (Formula): Tₙ = a + (n − 1)d.\nStep 3 (Substitute Values): T_${n} = ${a} + (${n} − 1) × ${d} = ${a} + (${n-1} × ${d}).\nStep 4 (Execute): ${a} + ${mul} = ${nth}.`,
+      sH:`चरण 1 (दिया है): a = ${a}, d = ${d}, n = ${n}।\nचरण 2 (सूत्र): Tₙ = a + (n − 1)d।\nचरण 3 (मान रखें): ${a} + (${n-1} × ${d}) = ${a} + ${mul}।\nचरण 4 (जोड़ें): ${nth}।`,
+      trE:`Add (n−1) steps of d directly to a: ${a} + ${mul} = ${nth}.`, trH:`a में सीधे (n−1)×d = ${mul} जोड़ें ⇒ ${nth}।`
+    };
   }
   if (c.includes("geometry")) {
-    const n=[6,8,9,10,12][rng(s,5)], diag=(n*(n-3))/2;
-    return { en:`How many diagonals does a regular ${n}-sided polygon have?`, hi:`${n} भुजाओं वाले बहुभुज में कुल कितने विकर्ण होते हैं?`, oE:[`${diag}`,`${diag+4}`,`${diag-2}`,`${n*(n-1)/2}`], oH:[`${diag}`,`${diag+4}`,`${diag-2}`,`${n*(n-1)/2}`], ans:0, sE:`n(n-3)/2 = ${diag}.`, sH:`विकर्ण = ${diag}।`, trE:`n(n-3)/2.`, trH:`n(n-3)/2।` };
+    const n=[6,8,9,10,12][rng(s,5)], prod=n*(n-3), diag=prod/2;
+    return {
+      en:`How many diagonals does a regular ${n}-sided polygon have?`, hi:`${n} भुजाओं वाले बहुभुज में कुल कितने विकर्ण होते हैं?`,
+      oE:[`${diag}`,`${diag+4}`,`${diag-2}`,`${n*(n-1)/2}`], oH:[`${diag}`,`${diag+4}`,`${diag-2}`,`${n*(n-1)/2}`], ans:0,
+      sE:`Step 1 (Given): Number of sides (n) = ${n}.\nStep 2 (Formula): Number of diagonals = n(n − 3) / 2.\nStep 3 (Substitute n = ${n}): [${n} × (${n} − 3)] / 2 = (${n} × ${n-3}) / 2 = ${prod} / 2.\nStep 4 (Execute Division): ${diag} diagonals.`,
+      sH:`चरण 1 (दिया है): भुजाएं (n) = ${n}।\nचरण 2 (सूत्र): विकर्ण = n(n − 3) / 2।\nचरण 3 (मान रखें): (${n} × ${n-3}) / 2 = ${prod} / 2।\nचरण 4 (भाग दें): ${diag} विकर्ण।`,
+      trE:`Half of n × (n−3): (${n}×${n-3})/2 = ${diag}.`, trH:`${n} × ${n-3} का आधा = ${diag}।`
+    };
   }
   if (c.includes("trigonometry")) {
     const [p,b,h] = [[3,4,5],[5,12,13],[8,15,17]][rng(s,3)];
-    return { en:`If sin θ = ${p}/${h} (θ acute), find tan θ + sec θ.`, hi:`यदि sin θ = ${p}/${h} है, तो tan θ + sec θ ज्ञात कीजिए।`, oE:[`${p+h}/${b}`,`${p+b}/${h}`,`${h}/${p}`,`${h-p}/${b}`], oH:[`${p+h}/${b}`,`${p+b}/${h}`,`${h}/${p}`,`${h-p}/${b}`], ans:0, sE:`b=${b} ⇒ (${p}+${h})/${b}.`, sH:`मान = (${p}+${h})/${b}।`, trE:`Use Pythagorean triplet.`, trH:`पाइथागोरस त्रिक लगाएं।` };
+    return {
+      en:`If sin θ = ${p}/${h} (θ acute), find tan θ + sec θ.`, hi:`यदि sin θ = ${p}/${h} है, तो tan θ + sec θ ज्ञात कीजिए।`,
+      oE:[`${p+h}/${b}`,`${p+b}/${h}`,`${h}/${p}`,`${h-p}/${b}`], oH:[`${p+h}/${b}`,`${p+b}/${h}`,`${h}/${p}`,`${h-p}/${b}`], ans:0,
+      sE:`Step 1 (Identify Sides): sin θ = P/H = ${p}/${h} ⇒ Perpendicular (P) = ${p}, Hypotenuse (H) = ${h}.\nStep 2 (Pythagoras Formula): Base (B) = √(H² − P²) = √(${h*h} − ${p*p}) = √${b*b} = ${b}.\nStep 3 (Substitute Ratios): tan θ = P/B = ${p}/${b}, sec θ = H/B = ${h}/${b}.\nStep 4 (Add Fractions): (${p}/${b}) + (${h}/${b}) = (${p}+${h})/${b} = ${p+h}/${b}.`,
+      sH:`चरण 1 (भुजाएं): लंब (P) = ${p}, कर्ण (H) = ${h}।\nचरण 2 (पाइथागोरस): आधार (B) = √(${h*h} − ${p*p}) = √${b*b} = ${b}।\nचरण 3 (मान रखें): tan θ = ${p}/${b}, sec θ = ${h}/${b}।\nचरण 4 (योग): (${p}+${h})/${b} = ${p+h}/${b}।`,
+      trE:`Use Pythagorean triplet (${p}, ${b}, ${h}) directly ⇒ (P + H) / B = ${p+h}/${b}.`, trH:`त्रिक (${p},${b},${h}) से सीधे (P+H)/B = ${p+h}/${b}।`
+    };
   }
   if (c.includes("area-volume") || c.includes("mensuration")) {
     const r=7, h=10+rng(s,8)*2, vol=154*h;
-    return { en:`Find the volume of a cylinder of radius ${r} cm and height ${h} cm (π = 22/7).`, hi:`${r} सेमी त्रिज्या व ${h} सेमी ऊँचाई के बेलन का आयतन ज्ञात कीजिए।`, oE:[`${vol} cm³`,`${vol+154} cm³`,`${vol-154} cm³`,`${vol*2} cm³`], oH:[`${vol} घन सेमी`,`${vol+154} घन सेमी`,`${vol-154} घन सेमी`,`${vol*2} घन सेमी`], ans:0, sE:`πr²h = 154 × ${h} = ${vol}.`, sH:`आयतन = ${vol} घन सेमी।`, trE:`r=7 ⇒ πr²=154.`, trH:`r=7 ⇒ πr²=154।` };
+    return {
+      en:`Find the volume of a cylinder of radius ${r} cm and height ${h} cm (π = 22/7).`, hi:`${r} सेमी त्रिज्या व ${h} सेमी ऊँचाई के बेलन का आयतन ज्ञात कीजिए।`,
+      oE:[`${vol} cm³`,`${vol+154} cm³`,`${vol-154} cm³`,`${vol*2} cm³`], oH:[`${vol} घन सेमी`,`${vol+154} घन सेमी`,`${vol-154} घन सेमी`,`${vol*2} घन सेमी`], ans:0,
+      sE:`Step 1 (Given): Radius (r) = ${r} cm, Height (h) = ${h} cm, π = 22/7.\nStep 2 (Formula): Volume of Cylinder = π × r² × h.\nStep 3 (Substitute Values): V = (22/7) × ${r} × ${r} × ${h} = 22 × 7 × ${h} = 154 × ${h}.\nStep 4 (Execute Multiplication): V = ${vol} cm³.`,
+      sH:`चरण 1 (दिया है): r = ${r} सेमी, h = ${h} सेमी।\nचरण 2 (सूत्र): आयतन = πr²h।\nचरण 3 (मान रखें): (22/7) × 7 × 7 × ${h} = 154 × ${h}।\nचरण 4 (गुणा करें): ${vol} घन सेमी।`,
+      trE:`Whenever r = 7, base area πr² is always 154 ⇒ simply multiply 154 × ${h} = ${vol}.`, trH:`r = 7 होने पर πr² = 154 होता है ⇒ 154 × ${h} = ${vol}।`
+    };
   }
   if (c.includes("probability")) {
     const r=4+rng(s,4), b=5+rng(s+1,4), tot=r+b;
-    return { en:`A bag has ${r} red and ${b} blue balls. Find probability of drawing 1 blue ball at random.`, hi:`थैले में ${r} लाल व ${b} नीली गेंदें हैं। 1 नीली गेंद निकलने की प्रायिकता क्या है?`, oE:[`${b}/${tot}`,`${r}/${tot}`,`${b}/${r}`,`1/${tot}`], oH:[`${b}/${tot}`,`${r}/${tot}`,`${b}/${r}`,`1/${tot}`], ans:0, sE:`P = ${b}/${tot}.`, sH:`प्रायिकता = ${b}/${tot}।`, trE:`Favourable / Total.`, trH:`अनुकूल / कुल।` };
+    return {
+      en:`A bag has ${r} red and ${b} blue balls. Find probability of drawing 1 blue ball at random.`, hi:`थैले में ${r} लाल व ${b} नीली गेंदें हैं। 1 नीली गेंद निकलने की प्रायिकता क्या है?`,
+      oE:[`${b}/${tot}`,`${r}/${tot}`,`${b}/${r}`,`1/${tot}`], oH:[`${b}/${tot}`,`${r}/${tot}`,`${b}/${r}`,`1/${tot}`], ans:0,
+      sE:`Step 1 (Count Outcomes): Favourable (Blue) = ${b}; Total balls = ${r} + ${b} = ${tot}.\nStep 2 (Formula): P(Event) = Favourable Outcomes / Total Possible Outcomes.\nStep 3 (Substitute): P(Blue) = ${b} / ${tot}.`,
+      sH:`चरण 1 (कुल परिणाम): अनुकूल (नीली) = ${b}, कुल गेंदें = ${r} + ${b} = ${tot}।\nचरण 2 (सूत्र): प्रायिकता = अनुकूल / कुल।\nचरण 3 (मान रखें): P = ${b}/${tot}।`,
+      trE:`Single draw probability = Target Count / Sum of all balls = ${b}/${tot}.`, trH:`सीधे नीली गेंदें / कुल गेंदें = ${b}/${tot}।`
+    };
   }
-  const mean=22+rng(s,10), med=mean+3, mode=3*med-2*mean;
-  return { en:`If Mean = ${mean} and Median = ${med} for a distribution, find its Mode.`, hi:`यदि माध्य = ${mean} और माध्यिका = ${med} है, तो बहुलक ज्ञात कीजिए।`, oE:[`${mode}`,`${mode+4}`,`${mode-3}`,`${(mean+med)/2}`], oH:[`${mode}`,`${mode+4}`,`${mode-3}`,`${(mean+med)/2}`], ans:0, sE:`Mode = 3(Median) − 2(Mean) = ${mode}.`, sH:`बहुलक = ${mode}।`, trE:`3·Median − 2·Mean.`, trH:`3·माध्यिका − 2·माध्य।` };
+  const mean=22+rng(s,10), med=mean+3, t3=3*med, t2=2*mean, mode=t3-t2;
+  return {
+    en:`If Mean = ${mean} and Median = ${med} for a distribution, find its Mode.`, hi:`यदि माध्य = ${mean} और माध्यिका = ${med} है, तो बहुलक ज्ञात कीजिए।`,
+    oE:[`${mode}`,`${mode+4}`,`${mode-3}`,`${(mean+med)/2}`], oH:[`${mode}`,`${mode+4}`,`${mode-3}`,`${(mean+med)/2}`], ans:0,
+    sE:`Step 1 (Given): Mean = ${mean}, Median = ${med}.\nStep 2 (Empirical Formula): Mode = 3(Median) − 2(Mean).\nStep 3 (Substitute Values): Mode = 3(${med}) − 2(${mean}) = ${t3} − ${t2}.\nStep 4 (Execute Subtraction): Mode = ${mode}.`,
+    sH:`चरण 1 (दिया है): माध्य = ${mean}, माध्यिका = ${med}।\nचरण 2 (सूत्र): बहुलक = 3(माध्यिका) − 2(माध्य)।\nचरण 3 (मान रखें): 3(${med}) − 2(${mean}) = ${t3} − ${t2}।\nचरण 4 (घटाएं): ${mode}।`,
+    trE:`Quick check: Mode − Median = 2(Median − Mean) = 2×3 = +6 ⇒ ${med} + 6 = ${mode}.`, trH:`बहुलक = माध्यिका + 2(माध्यिका − माध्य) = ${med} + 6 = ${mode}।`
+  };
 }
 
 function chScienceRouter(chap, v, s) {
   const c = chap.toLowerCase();
-  if (c.includes("unit")) return { en:`What is the dimensional formula of Power (Work / Time)?`, hi:`शक्ति (कार्य / समय) का विमीय सूत्र क्या है?`, oE:["[ML²T⁻²]","[ML²T⁻³]","[MLT⁻²]","[ML⁻¹T⁻²]"], oH:["[ML²T⁻²]","[ML²T⁻³]","[MLT⁻²]","[ML⁻¹T⁻²]"], ans:1, sE:`Work=[ML²T⁻²] ⇒ Power=[ML²T⁻³].`, sH:`शक्ति = [ML²T⁻³]।`, trE:`Divide Work dimension by T.`, trH:`कार्य की विमा को T से भाग दें।` };
-  if (c.includes("mass") || c.includes("density")) { const vol=4+rng(s,6), den=2500, m=vol*den; return { en:`A metal block of volume ${vol} m³ has density ${den} kg/m³. Find its mass.`, hi:`${vol} मी³ आयतन व ${den} किग्रा/मी³ घनत्व वाले धातु का द्रव्यमान ज्ञात कीजिए।`, oE:[`${m} kg`,`${m+1000} kg`,`${m-500} kg`,`${den/vol} kg`], oH:[`${m} किग्रा`,`${m+1000} किग्रा`,`${m-500} किग्रा`,`${den/vol} किग्रा`], ans:0, sE:`Mass = Density × Volume = ${m} kg.`, sH:`द्रव्यमान = ${m} किग्रा।`, trE:`M = ρV.`, trH:`द्रव्यमान = घनत्व × आयतन।` }; }
-  if (c.includes("friction")) { const m=10+rng(s,6)*5, mu=[0.2,0.3,0.4][rng(s+1,3)], f=(mu*m*10).toFixed(1); return { en:`A ${m} kg crate rests on a horizontal floor (μ = ${mu}). Find limiting friction (g = 10 m/s²).`, hi:`${m} किग्रा बक्सा क्षैतिज फर्श पर है (μ = ${mu})। सीमांत घर्षण बल ज्ञात कीजिए।`, oE:[`${f} N`,`${(Number(f)*2).toFixed(1)} N`,`${m*10} N`,`${(Number(f)+15).toFixed(1)} N`], oH:[`${f} N`,`${(Number(f)*2).toFixed(1)} N`,`${m*10} N`,`${(Number(f)+15).toFixed(1)} N`], ans:0, sE:`f = μmg = ${f} N.`, sH:`घर्षण बल = ${f} N।`, trE:`f = μmg.`, trH:`f = μmg।` }; }
-  if (c.includes("heat") || c.includes("temperature")) { const C=[25,30,35,40,50][rng(s,5)], F=C*1.8+32; return { en:`Convert ${C}°C into Fahrenheit (°F).`, hi:`${C}°C को फारेनहाइट (°F) में बदलें।`, oE:[`${F}°F`,`${F+9}°F`,`${F-12}°F`,`${C+273}°F`], oH:[`${F}°F`,`${F+9}°F`,`${F-12}°F`,`${C+273}°F`], ans:0, sE:`F = 1.8C + 32 = ${F}°F.`, sH:`F = ${F}°F।`, trE:`1.8C + 32.`, trH:`1.8C + 32।` }; }
-  if (c.includes("electric") || c.includes("circuit")) { const r1=[6,12,20][rng(s,3)], r2=[3,4,5][rng(s,3)], req=((r1*r2)/(r1+r2)).toFixed(2); return { en:`Two resistors of ${r1} Ω and ${r2} Ω are connected in parallel. Find equivalent resistance.`, hi:`${r1} Ω व ${r2} Ω समानांतर क्रम में जुड़े हैं। समतुल्य प्रतिरोध ज्ञात कीजिए।`, oE:[`${r1+r2} Ω`,`${req} Ω`,`${(Number(req)+2).toFixed(2)} Ω`,`${((r1+r2)/2).toFixed(2)} Ω`], oH:[`${r1+r2} Ω`,`${req} Ω`,`${(Number(req)+2).toFixed(2)} Ω`,`${((r1+r2)/2).toFixed(2)} Ω`], ans:1, sE:`Req = (${r1}×${r2})/(${r1}+${r2}) = ${req} Ω.`, sH:`Req = ${req} Ω।`, trE:`R1R2/(R1+R2).`, trH:`R1R2/(R1+R2)।` }; }
-  const m=4+rng(s,7), vel=6+rng(s+1,5)*2, ke=0.5*m*vel*vel;
-  return { en:`A ${m} kg body moves at ${vel} m/s. If velocity is doubled, find its new Kinetic Energy.`, hi:`${m} किग्रा की वस्तु ${vel} मी/से से चलती है। वेग दोगुना करने पर नई गतिज ऊर्जा क्या होगी?`, oE:[`${ke*4} J`,`${ke*2} J`,`${ke} J`,`${ke*3} J`], oH:[`${ke*4} J`,`${ke*2} J`,`${ke} J`,`${ke*3} J`], ans:0, sE:`KE ∝ v² ⇒ 4 × ${ke} = ${ke*4} J.`, sH:`नई गतिज ऊर्जा = ${ke*4} जूल।`, trE:`v×2 ⇒ KE×4.`, trH:`वेग×2 ⇒ KE×4।` };
+  if (c.includes("unit")) return {
+    en:`What is the dimensional formula of Power (Work / Time)?`, hi:`शक्ति (कार्य / समय) का विमीय सूत्र क्या है?`,
+    oE:["[ML²T⁻²]","[ML²T⁻³]","[MLT⁻²]","[ML⁻¹T⁻²]"], oH:["[ML²T⁻²]","[ML²T⁻³]","[MLT⁻²]","[ML⁻¹T⁻²]"], ans:1,
+    sE:`Step 1 (Base Formulas): Force = [MLT⁻²]; Work = Force × Distance = [MLT⁻²] × [L] = [ML²T⁻²].\nStep 2 (Power Formula): Power = Work / Time = [ML²T⁻²] / [T].\nStep 3 (Execute Exponent Rule): T⁻² / T¹ = T⁻³ ⇒ Power = [ML²T⁻³].`,
+    sH:`चरण 1 (मूल विमाएं): बल = [MLT⁻²], कार्य = बल × दूरी = [ML²T⁻²]।\nचरण 2 (सूत्र): शक्ति = कार्य / समय = [ML²T⁻²] / [T]।\nचरण 3 (हल): [ML²T⁻³]।`,
+    trE:`Remember Work = [ML²T⁻²]; dividing by Time adds −1 to T ⇒ [ML²T⁻³].`, trH:`कार्य [ML²T⁻²] में T की घात −1 और घटा दें ⇒ [ML²T⁻³]।`
+  };
+  if (c.includes("mass") || c.includes("density")) {
+    const vol=4+rng(s,6), den=2500, m=vol*den;
+    return {
+      en:`A metal block of volume ${vol} m³ has density ${den} kg/m³. Find its mass.`, hi:`${vol} मी³ आयतन व ${den} किग्रा/मी³ घनत्व वाले धातु का द्रव्यमान ज्ञात कीजिए।`,
+      oE:[`${m} kg`,`${m+1000} kg`,`${m-500} kg`,`${den/vol} kg`], oH:[`${m} किग्रा`,`${m+1000} किग्रा`,`${m-500} किग्रा`,`${den/vol} किग्रा`], ans:0,
+      sE:`Step 1 (Given): Volume (V) = ${vol} m³, Density (ρ) = ${den} kg/m³.\nStep 2 (Formula): Mass (M) = Density (ρ) × Volume (V).\nStep 3 (Substitute & Multiply): M = ${den} × ${vol} = ${m} kg.`,
+      sH:`चरण 1 (दिया है): V = ${vol} मी³, ρ = ${den} किग्रा/मी³।\nचरण 2 (सूत्र): द्रव्यमान = घनत्व × आयतन।\nचरण 3 (गणना): ${den} × ${vol} = ${m} किग्रा।`,
+      trE:`M = ρV ⇒ ${den} × ${vol} = ${m} kg.`, trH:`सीधे गुणा करें: ${den} × ${vol} = ${m} किग्रा।`
+    };
+  }
+  if (c.includes("friction")) {
+    const m=10+rng(s,6)*5, mu=[0.2,0.3,0.4][rng(s+1,3)], N=m*10, f=(mu*N).toFixed(1);
+    return {
+      en:`A ${m} kg crate rests on a horizontal floor (μ = ${mu}). Find limiting friction (g = 10 m/s²).`, hi:`${m} किग्रा बक्सा क्षैतिज फर्श पर है (μ = ${mu})। सीमांत घर्षण बल ज्ञात कीजिए।`,
+      oE:[`${f} N`,`${(Number(f)*2).toFixed(1)} N`,`${N} N`,`${(Number(f)+15).toFixed(1)} N`], oH:[`${f} N`,`${(Number(f)*2).toFixed(1)} N`,`${N} N`,`${(Number(f)+15).toFixed(1)} N`], ans:0,
+      sE:`Step 1 (Given): Mass (m) = ${m} kg, μ = ${mu}, g = 10 m/s².\nStep 2 (Normal Reaction): N = m × g = ${m} × 10 = ${N} N.\nStep 3 (Friction Formula): f = μ × N = ${mu} × ${N} = ${f} N.`,
+      sH:`चरण 1 (अभिलंब प्रतिक्रिया): N = mg = ${m} × 10 = ${N} N।\nचरण 2 (घर्षण सूत्र): f = μ × N।\nचरण 3 (गणना): ${mu} × ${N} = ${f} N।`,
+      trE:`f = μmg = ${mu} × ${N} = ${f} N.`, trH:`सीधे f = μmg = ${f} N।`
+    };
+  }
+  if (c.includes("heat") || c.includes("temperature")) {
+    const C=[25,30,35,40,50][rng(s,5)], mul=Number((1.8*C).toFixed(1)), F=mul+32;
+    return {
+      en:`Convert ${C}°C into Fahrenheit (°F).`, hi:`${C}°C को फारेनहाइट (°F) में बदलें।`,
+      oE:[`${F}°F`,`${F+9}°F`,`${F-12}°F`,`${C+273}°F`], oH:[`${F}°F`,`${F+9}°F`,`${F-12}°F`,`${C+273}°F`], ans:0,
+      sE:`Step 1 (Given): Temperature in Celsius (C) = ${C}°C.\nStep 2 (Formula): F = (9/5) × C + 32 = 1.8C + 32.\nStep 3 (Substitute & Execute): F = (1.8 × ${C}) + 32 = ${mul} + 32 = ${F}°F.`,
+      sH:`चरण 1 (दिया है): C = ${C}°C।\nचरण 2 (सूत्र): F = (9/5)C + 32।\nचरण 3 (गणना): (1.8 × ${C}) + 32 = ${mul} + 32 = ${F}°F।`,
+      trE:`Double C, subtract 10%, then add 32 ⇒ ${mul} + 32 = ${F}°F.`, trH:`1.8 × ${C} = ${mul}, फिर +32 = ${F}°F।`
+    };
+  }
+  if (c.includes("electric") || c.includes("circuit")) {
+    const r1=[6,12,20][rng(s,3)], r2=[3,4,5][rng(s,3)], prod=r1*r2, sum=r1+r2, req=(prod/sum).toFixed(2);
+    return {
+      en:`Two resistors of ${r1} Ω and ${r2} Ω are connected in parallel. Find equivalent resistance.`, hi:`${r1} Ω व ${r2} Ω समानांतर क्रम में जुड़े हैं। समतुल्य प्रतिरोध ज्ञात कीजिए।`,
+      oE:[`${sum} Ω`,`${req} Ω`,`${(Number(req)+2).toFixed(2)} Ω`,`${(sum/2).toFixed(2)} Ω`], oH:[`${sum} Ω`,`${req} Ω`,`${(Number(req)+2).toFixed(2)} Ω`,`${(sum/2).toFixed(2)} Ω`], ans:1,
+      sE:`Step 1 (Given): R₁ = ${r1} Ω, R₂ = ${r2} Ω (connected in parallel).\nStep 2 (Formula): 1/Req = 1/R₁ + 1/R₂ ⇒ Req = (R₁ × R₂) / (R₁ + R₂).\nStep 3 (Substitute Values): Req = (${r1} × ${r2}) / (${r1} + ${r2}) = ${prod} / ${sum}.\nStep 4 (Execute Division): Req = ${req} Ω.`,
+      sH:`चरण 1 (दिया है): R₁ = ${r1} Ω, R₂ = ${r2} Ω (समानांतर क्रम)।\nचरण 2 (सूत्र): Req = (R₁ × R₂) / (R₁ + R₂)।\nचरण 3 (मान रखें): (${r1} × ${r2}) / (${r1} + ${r2}) = ${prod} / ${sum}।\nचरण 4 (भाग दें): ${req} Ω।`,
+      trE:`Product / Sum = ${prod}/${sum} = ${req} Ω (always smaller than the smallest resistor ${r2} Ω).`, trH:`गुणनफल / योग = ${prod}/${sum} = ${req} Ω।`
+    };
+  }
+  const m=4+rng(s,7), vel=6+rng(s+1,5)*2, ke=0.5*m*vel*vel, newVel=vel*2, newKe=0.5*m*newVel*newVel;
+  return {
+    en:`A ${m} kg body moves at ${vel} m/s. If velocity is doubled, find its new Kinetic Energy.`, hi:`${m} किग्रा की वस्तु ${vel} मी/से से चलती है। वेग दोगुना करने पर नई गतिज ऊर्जा क्या होगी?`,
+    oE:[`${newKe} J`,`${ke*2} J`,`${ke} J`,`${ke*3} J`], oH:[`${newKe} J`,`${ke*2} J`,`${ke} J`,`${ke*3} J`], ans:0,
+    sE:`Step 1 (Given): Mass (m) = ${m} kg, Initial velocity (v₁) = ${vel} m/s, New velocity (v₂) = 2 × ${vel} = ${newVel} m/s.\nStep 2 (Formula): Kinetic Energy (KE) = ½ × m × v².\nStep 3 (Substitute New Velocity): KE₂ = 0.5 × ${m} × (${newVel})² = ${0.5*m} × ${newVel*newVel}.\nStep 4 (Execute Multiplication): KE₂ = ${newKe} J.`,
+    sH:`चरण 1 (दिया है): m = ${m} किग्रा, नया वेग v₂ = 2 × ${vel} = ${newVel} मी/से।\nचरण 2 (सूत्र): KE = ½mv²।\nचरण 3 (मान रखें): ½ × ${m} × (${newVel})² = ${0.5*m} × ${newVel*newVel}।\nचरण 4 (गुणा करें): ${newKe} जूल।`,
+    trE:`Since KE ∝ v², doubling v multiplies KE by 2² = 4 ⇒ 4 × ${ke} = ${newKe} J.`, trH:`वेग दोगुना ⇒ गतिज ऊर्जा 4 गुना = 4 × ${ke} = ${newKe} जूल।`
+  };
 }
 
 // HARD-LEVEL LOGICAL & MENTAL REASONING ENGINE (5–6 DISTINCT ARCHETYPES PER CHAPTER — MAX 1 PER TYPE IN ANY TEST!)
@@ -1775,33 +1958,94 @@ function isStrictDIChapter(subName, chap) {
 // HIGH-LEVEL ENGLISH RC & GRAMMAR ENGINE (NEVER TRANSLATED TO HINDI — 100% ENGLISH ONLY!)
 const SM_RC_PASSAGES = [
   {
+    id: "rc_kavach",
     passage: "Indian Railways has deployed the indigenous Kavach Automatic Train Protection (ATP) system across high-density trunk corridors to eliminate collisions caused by Signal Passing at Danger (SPAD) and excessive overspeeding. Unlike legacy interlocking systems that rely solely on trackside visual aspects, Kavach continuously exchanges encrypted radio telemetry between onboard loco units, station masters' control panels, and RFID tags embedded along the sleepers. When a locomotive approaches a red aspect without adequate braking deceleration, the onboard computer automatically applies emergency brakes. While initial capital outlay per route-kilometre is substantial, operational audits indicate a sharp decline in near-miss incidents and improved section capacity during dense winter fog.",
     qs: [
-      { q: "What is the primary operational advantage of Kavach over legacy interlocking systems mentioned in the passage?", o: ["It relies exclusively on manual visual signals by loco pilots","It uses continuous radio telemetry and automated braking intervention","It eliminates the need for station masters completely","It operates only during summer months"], ans: 1, s: "The passage contrasts legacy visual systems with Kavach's encrypted radio telemetry and automatic emergency braking.", tr: "Locate the contrast cue 'Unlike legacy interlocking systems...'." },
-      { q: "Which of the following can be logically inferred from the final sentence of the passage?", o: ["Kavach has zero installation cost","Foggy weather previously constrained section capacity and safety","RFID tags are installed inside passenger coaches","Kavach is imported from European railways"], ans: 1, s: "Improved section capacity during dense winter fog implies fog previously restricted capacity/safety.", tr: "Inference questions test what must be true based on the concluding remark." },
-      { q: "In the context of the passage, the phrase 'capital outlay' most nearly means:", o: ["Daily ticket revenue","Initial financial investment","Emergency brake pressure","Trackside maintenance crew"], ans: 1, s: "'Capital outlay' refers to the upfront expenditure/investment required to deploy the system.", tr: "Check surrounding context: 'substantial' financial cost vs operational benefits." },
-      { q: "What triggers the onboard computer to automatically apply emergency brakes?", o: ["Any routine stop at a junction","Approaching a red aspect without sufficient braking deceleration","A drop in passenger occupancy","Normal horn activation"], ans: 1, s: "Explicitly stated: approaching a red aspect without adequate braking deceleration triggers auto-braking.", tr: "Direct factual retrieval from sentence 3." },
-      { q: "Which tone best describes the author's attitude toward the Kavach deployment?", o: ["Dismissive and sarcastic","Objective and cautiously optimistic","Alarmist and fearful","Indifferent"], ans: 1, s: "The author balances high initial cost ('substantial') with proven safety and fog-capacity gains.", tr: "Balanced pros + cons indicates an objective, analytical tone." }
+      { q: "What is the primary operational advantage of Kavach over legacy interlocking systems mentioned in the passage?", o: ["It relies exclusively on manual visual signals by loco pilots","It uses continuous encrypted radio telemetry and automated braking intervention","It eliminates the need for station masters completely","It operates only during summer months"], ans: 1, s: "Step 1: Locate the comparison sentence ('Unlike legacy interlocking systems...').\nStep 2: Legacy systems rely solely on trackside visual aspects, whereas Kavach uses continuous encrypted radio telemetry + automatic emergency braking.\nStep 3: Option B captures this exact distinction.", tr: "Scan for contrast markers like 'Unlike' or 'Whereas' to pinpoint comparative advantages in under 15 seconds." },
+      { q: "Which of the following can be logically inferred from the final sentence of the passage?", o: ["Kavach has zero installation cost","Dense winter fog previously constrained section capacity and operational safety","RFID tags are installed inside passenger coaches","Kavach is imported from European railways"], ans: 1, s: "Step 1: Read the concluding sentence: 'operational audits indicate a sharp decline in near-miss incidents and improved section capacity during dense winter fog.'\nStep 2: If Kavach improved capacity during dense winter fog, it logically implies fog previously limited section capacity and safety.\nStep 3: Eliminate A, C, D as factually contradicted by the text.", tr: "For inference questions, eliminate extreme/contradicted options first; the correct choice must be a direct logical consequence of the stated fact." },
+      { q: "In the context of the passage, the phrase 'capital outlay' most nearly means:", o: ["Daily ticket revenue","Initial financial investment required for deployment","Emergency brake air pressure","Trackside maintenance crew"], ans: 1, s: "Step 1: Read the clause: 'While initial capital outlay per route-kilometre is substantial...'\nStep 2: 'Initial' + 'per route-kilometre' + 'substantial' points to upfront installation cost/investment.\nStep 3: Therefore 'Initial financial investment required for deployment' is the exact contextual match.", tr: "Substitute each option directly into the sentence — only financial investment fits 'initial' and 'per route-kilometre'." },
+      { q: "What specific condition triggers the onboard computer to automatically apply emergency brakes?", o: ["Any routine stop at a junction","Approaching a red signal aspect without adequate braking deceleration","A drop in passenger occupancy","Normal horn activation"], ans: 1, s: "Step 1: Scan for the keyword 'emergency brakes' in sentence 3.\nStep 2: The text states: 'When a locomotive approaches a red aspect without adequate braking deceleration, the onboard computer automatically applies emergency brakes.'\nStep 3: Option B matches verbatim.", tr: "Use keyword scanning ('emergency brakes') instead of rereading the full passage." },
+      { q: "Which tone best describes the author's attitude toward the Kavach deployment?", o: ["Dismissive and sarcastic","Objective and cautiously optimistic","Alarmist and fearful","Indifferent and vague"], ans: 1, s: "Step 1: Evaluate the author's framing: acknowledges high cost ('substantial') while citing audit-backed safety and fog-capacity gains.\nStep 2: Presenting both costs and evidence-based benefits reflects an objective, cautiously optimistic tone.\nStep 3: Eliminate emotional extremes (sarcastic, alarmist).", tr: "Balanced pros + cons with data ('operational audits') almost always signals an 'Objective / Analytical' tone." }
     ]
   },
   {
+    id: "rc_dfc",
     passage: "Dedicated Freight Corridors (DFCs) represent a structural shift in India's logistics architecture by physically segregating heavy-haul freight movement from mixed passenger lines. Historically, freight trains on congested golden quadrilateral routes averaged under 25 km/h because express passenger services received operational priority. On electrified DFC tracks engineered for 25-tonne axle loads and double-stack container wagons, average freight speeds now exceed 55 km/h with guaranteed transit timetables. Economists note that cutting logistics costs from 13% of GDP toward the global benchmark of 8% hinges on seamless last-mile multimodal hubs connecting DFC terminals to industrial clusters and coastal ports.",
     qs: [
-      { q: "Why did freight trains historically average under 25 km/h on trunk routes?", o: ["Lack of diesel locomotives","Operational priority given to express passenger services on shared tracks","Absence of railway stations","Excessive container weight limits"], ans: 1, s: "Sentence 2 states freight averaged under 25 km/h because express passenger trains had priority on congested routes.", tr: "Look for the causal connector 'because'." },
-      { q: "According to economists cited in the passage, what is essential to bring India's logistics cost down toward 8% of GDP?", o: ["Stopping all passenger trains","Seamless last-mile multimodal hubs linking DFC terminals to industry and ports","Reducing axle loads below 15 tonnes","Replacing rail with highway trucks"], ans: 1, s: "The final sentence states cutting logistics costs hinges on last-mile multimodal connectivity.", tr: "'Hinges on' signals a necessary condition." },
-      { q: "The word 'segregating' as used in the first sentence is closest in meaning to:", o: ["Merging","Separating","Delaying","Privatizing"], ans: 1, s: "Segregating means physically separating freight traffic from passenger lines.", tr: "Context clue: 'physically separating' two traffic types." },
-      { q: "Which technical capability of DFC tracks is highlighted in the passage?", o: ["25-tonne axle loads and double-stack container wagons","Steam-powered locomotives","Unmanned ticket counters","Narrow-gauge mountain curves"], ans: 0, s: "Sentence 3 explicitly mentions 25-tonne axle loads and double-stack container wagons.", tr: "Exact technical detail check." },
-      { q: "What is the central theme of the passage?", o: ["History of Indian passenger fares","How Dedicated Freight Corridors modernize freight speed and national logistics efficiency","Environmental hazards of coastal ports","Comparison of metro rail and aviation"], ans: 1, s: "The entire passage focuses on DFCs improving freight speed and lowering national logistics costs.", tr: "Main idea synthesizes the opening and closing sentences." }
+      { q: "Why did freight trains historically average under 25 km/h on golden quadrilateral trunk routes?", o: ["Lack of diesel locomotives","Operational priority given to express passenger services on shared congested lines","Absence of railway stations","Excessive container weight limits"], ans: 1, s: "Step 1: Locate 'under 25 km/h' in sentence 2.\nStep 2: Immediately following 'because', the passage states: 'express passenger services received operational priority.'\nStep 3: Option B is the exact cause.", tr: "For 'Why' questions, jump directly to causal connectors ('because', 'due to', 'since')." },
+      { q: "According to economists cited in the passage, what is essential to reduce India's logistics cost toward 8% of GDP?", o: ["Stopping all passenger trains","Seamless last-mile multimodal hubs linking DFC terminals to industry and coastal ports","Reducing axle loads below 15 tonnes","Replacing rail freight with highway trucks"], ans: 1, s: "Step 1: Locate '8%' in the final sentence.\nStep 2: The verb 'hinges on' introduces the necessary condition: 'seamless last-mile multimodal hubs connecting DFC terminals to industrial clusters and coastal ports.'\nStep 3: Option B matches precisely.", tr: "Phrases like 'hinges on', 'depends on', or 'requires' always point directly to the answer for necessity questions." },
+      { q: "The word 'segregating' as used in the first sentence is closest in meaning to:", o: ["Merging","Physically separating","Delaying","Privatizing"], ans: 1, s: "Step 1: Context: 'physically segregating heavy-haul freight movement from mixed passenger lines.'\nStep 2: Keeping freight apart from passenger lines means 'separating'.\nStep 3: 'Merging' is its antonym; Option B is correct.", tr: "Notice the preposition 'from' after segregating — 'separating X from Y' confirms the meaning." },
+      { q: "Which technical specification of DFC tracks is highlighted in the passage?", o: ["25-tonne axle loads and double-stack container wagons","Steam-powered locomotives","Unmanned ticket counters","Narrow-gauge mountain curves"], ans: 0, s: "Step 1: Scan sentence 3 for technical figures.\nStep 2: It explicitly mentions '25-tonne axle loads and double-stack container wagons'.\nStep 3: Option A is directly verified.", tr: "Scan numbers ('25-tonne', '55 km/h') to verify factual detail questions in 5 seconds." },
+      { q: "What is the central theme of the passage?", o: ["History of Indian passenger fares","How Dedicated Freight Corridors modernize freight speed and national logistics efficiency","Environmental hazards of coastal ports","Comparison of metro rail and aviation"], ans: 1, s: "Step 1: Opening sentence introduces DFCs as a structural shift in logistics.\nStep 2: Body gives speed gains (25 → 55+ km/h) and GDP logistics cost impact (13% → 8%).\nStep 3: Option B synthesizes the entire passage without being too narrow.", tr: "Main Idea = Topic (DFCs) + Core Impact (freight speed & logistics efficiency)." }
     ]
   },
   {
+    id: "rc_iot",
     passage: "Predictive maintenance using Internet of Things (IoT) acoustic and thermal sensors is rapidly replacing calendar-based overhauls in modern rolling stock depots. Previously, axle bearings and traction motors were inspected at fixed mileage intervals, which either wasted serviceable component life or missed sudden micro-fractures developing between schedules. Today, wayside hot-box detectors stream real-time temperature anomalies to central control rooms, enabling technicians to isolate a faulty coach before a catastrophic derailment occurs. However, data scientists caution that sensor networks generate millions of noisy alerts; without rigorous machine-learning calibration, false alarms can disrupt punctuality.",
     qs: [
-      { q: "What drawback of traditional calendar-based maintenance is identified by the author?", o: ["It is completely free of cost","It either wastes usable part life or misses sudden faults between intervals","It requires satellite internet","It eliminates the need for depots"], ans: 1, s: "Sentence 2 explicitly lists both drawbacks of fixed-interval inspection.", tr: "Look for 'either...or' structure in sentence 2." },
-      { q: "What risk do data scientists highlight regarding IoT sensor networks?", o: ["Sensors cannot detect heat","Uncalibrated noisy alerts causing false alarms that hurt punctuality","Technicians refusing to use computers","Lack of electricity in depots"], ans: 1, s: "The concluding sentence warns that uncalibrated noisy alerts produce false alarms disrupting punctuality.", tr: "Watch for the transition word 'However'." },
-      { q: "The word 'anomalies' in the passage most nearly means:", o: ["Routine averages","Irregularities or deviations from normal","Scheduled timetables","Spare parts"], ans: 1, s: "Temperature anomalies refer to abnormal spikes deviating from safe operating norms.", tr: "Hot-box detectors look for abnormal heat spikes." },
-      { q: "How do wayside hot-box detectors prevent major accidents?", o: ["By slowing down all trains permanently","By streaming real-time heat irregularities so faulty coaches are isolated early","By cooling tracks with water","By replacing steel wheels with rubber"], ans: 1, s: "Real-time telemetry lets technicians isolate a faulty coach before derailment.", tr: "Direct cause-and-effect in sentence 3." },
-      { q: "Which title best fits this passage?", o: ["The End of Train Travel","Predictive IoT Maintenance in Railways: Benefits and Calibration Challenges","How to Become a Loco Pilot","History of Steam Engines"], ans: 1, s: "Captures both the shift to IoT predictive maintenance and the calibration caveat.", tr: "Best title covers both benefits and the 'However' caveat." }
+      { q: "What drawback of traditional calendar-based maintenance is identified by the author?", o: ["It is completely free of cost","It either wastes serviceable component life or misses sudden faults between fixed intervals","It requires satellite internet","It eliminates the need for rolling stock depots"], ans: 1, s: "Step 1: Locate 'Previously' in sentence 2.\nStep 2: Fixed mileage intervals 'either wasted serviceable component life or missed sudden micro-fractures developing between schedules.'\nStep 3: Option B captures both drawbacks.", tr: "Look for 'either...or' structures when a question asks about drawbacks." },
+      { q: "What operational risk do data scientists highlight regarding IoT sensor networks?", o: ["Sensors cannot detect heat","Uncalibrated noisy alerts causing false alarms that disrupt train punctuality","Technicians refusing to use computers","Lack of electricity in depots"], ans: 1, s: "Step 1: Jump to the transition 'However' in the final sentence.\nStep 2: Data scientists warn that millions of noisy alerts without ML calibration lead to false alarms disrupting punctuality.\nStep 3: Option B is exact.", tr: "Caveat/Risk questions almost always live right after 'However' or 'Nevertheless'." },
+      { q: "The word 'anomalies' in the passage most nearly means:", o: ["Routine averages","Irregularities or abnormal deviations from normal","Scheduled timetables","Spare axle bearings"], ans: 1, s: "Step 1: Context: 'wayside hot-box detectors stream real-time temperature anomalies... before a catastrophic derailment.'\nStep 2: Only abnormal heat spikes/deviations signal an impending derailment.\nStep 3: Option B is correct.", tr: "Anomalous = abnormal / irregular (link to 'catastrophic' clue)." },
+      { q: "How do wayside hot-box detectors help prevent catastrophic derailments?", o: ["By slowing down all trains permanently","By streaming real-time heat irregularities so technicians can isolate a faulty coach early","By cooling tracks with water","By replacing steel wheels with rubber"], ans: 1, s: "Step 1: Check sentence 3.\nStep 2: Real-time telemetry to central control rooms enables technicians to isolate a faulty coach before derailment.\nStep 3: Option B matches directly.", tr: "Match the exact action verb ('isolate a faulty coach')." },
+      { q: "Which title best fits this passage?", o: ["The End of Train Travel","Predictive IoT Maintenance in Railways: Benefits and Calibration Challenges","How to Become a Loco Pilot","History of Steam Engines"], ans: 1, s: "Step 1: Sentences 1–3 explain the benefits of IoT predictive maintenance.\nStep 2: Sentence 4 introduces calibration challenges.\nStep 3: Option B covers both halves of the passage.", tr: "The best title covers BOTH the main subject AND the concluding caveat." }
+    ]
+  },
+  {
+    id: "rc_upi",
+    passage: "India's Unified Payments Interface (UPI) has redefined digital financial inclusion by operating as an interoperable public rail rather than a closed proprietary wallet. Because banks, fintech apps, and micro-merchants connect through open APIs with zero Merchant Discount Rate (MDR) on small retail transfers, street vendors who previously relied solely on cash now accept instant QR payments. Crucially, these verifiable digital cash-flow trails enable formal lenders to underwrite small working-capital loans without demanding physical collateral. Yet policy analysts warn that sustaining zero-MDR infrastructure requires predictable public subsidies so payment service providers continue investing in cybersecurity and high-availability servers.",
+    qs: [
+      { q: "Why has UPI achieved rapid adoption among street vendors and micro-merchants?", o: ["It charges high transaction commissions","It functions as an interoperable open rail with zero MDR on small retail transfers","It forces every vendor to own a credit card machine","It operates only in metro cities"], ans: 1, s: "Step 1: Check sentence 2 ('Because banks, fintech apps...').\nStep 2: Open APIs + zero MDR on small retail transfers made instant QR acceptance viable for street vendors.\nStep 3: Option B matches directly.", tr: "Track the 'Because' clause for cause-effect questions." },
+      { q: "How does UPI indirectly expand formal credit access for small merchants?", o: ["By giving free government grants","By generating verifiable digital cash-flow trails that replace physical collateral","By eliminating all banks","By doubling interest rates"], ans: 1, s: "Step 1: Look at sentence 3 ('Crucially...').\nStep 2: Verifiable digital cash-flow trails allow lenders to underwrite working-capital loans without physical collateral.\nStep 3: Option B is exact.", tr: "Emphasis adverbs like 'Crucially' signal high-value exam questions." },
+      { q: "What concern do policy analysts raise in the concluding sentence?", o: ["QR codes are too slow","Sustaining zero-MDR infrastructure requires predictable subsidies for cybersecurity and server uptime","Merchants prefer closed wallets","Banks have stopped supporting APIs"], ans: 1, s: "Step 1: Look after 'Yet' in sentence 4.\nStep 2: Sustaining zero-MDR needs predictable public subsidies so providers keep funding cybersecurity and servers.\nStep 3: Option B is directly supported.", tr: "'Yet' introduces the policy challenge/caveat." },
+      { q: "The word 'interoperable' in the first sentence most nearly means:", o: ["Locked to a single company","Capable of working seamlessly across different banks and platforms","Unable to process refunds","Restricted to offline cash"], ans: 1, s: "Step 1: Contrast clue: 'interoperable public rail rather than a closed proprietary wallet.'\nStep 2: Opposite of closed/proprietary is working seamlessly across multiple platforms.\nStep 3: Option B is correct.", tr: "Use the 'rather than' antonym clue right next to the word." },
+      { q: "Which of the following statements is FALSE according to the passage?", o: ["UPI uses open APIs","Digital cash-flow trails help underwrite collateral-free loans","UPI is a closed proprietary wallet controlled by one private firm","Cybersecurity investment is needed for payment infrastructure"], ans: 2, s: "Step 1: Check each option against text.\nStep 2: Sentence 1 explicitly says UPI operates as an interoperable public rail 'rather than a closed proprietary wallet'.\nStep 3: Therefore Option C is FALSE.", tr: "For 'FALSE' questions, spot direct reversals of 'rather than / not' statements." }
+    ]
+  },
+  {
+    id: "rc_solar",
+    passage: "Indian Railways has pledged to achieve Net Zero Carbon Emissions by 2030 by pairing 100% broad-gauge electrification with large-scale captive solar and wind generation. Vacant railway land parcels along track alignments and expansive station rooftops are being leased to solar developers to supply daytime traction power directly to overhead catenary lines. However, renewable energy is inherently intermittent: solar output peaks at noon while passenger rail demand surges during early morning and late evening hours. Bridging this temporal mismatch requires utility-scale battery energy storage systems (BESS) and pumped-hydro tie-ups so clean power remains dispatchable round the clock.",
+    qs: [
+      { q: "What is the core technical challenge in running trains directly on solar energy mentioned in the passage?", o: ["Solar panels cannot be placed on station rooftops","Intermittency — solar generation peaks at noon whereas rail demand surges in mornings and evenings","Broad-gauge tracks cannot be electrified","Wind turbines are banned near railways"], ans: 1, s: "Step 1: Read sentence 3 ('However, renewable energy is inherently intermittent...').\nStep 2: Solar peaks at noon while rail demand surges in early morning and late evening.\nStep 3: Option B states this exact temporal mismatch.", tr: "Look for the colon (:) after 'intermittent' — it defines the exact problem." },
+      { q: "How does the passage propose bridging the timing mismatch between solar supply and rail demand?", o: ["Cancelling evening trains","Deploying utility-scale battery storage (BESS) and pumped-hydro tie-ups","Switching back to coal locomotives","Raising daytime ticket prices"], ans: 1, s: "Step 1: Check the final sentence ('Bridging this temporal mismatch requires...').\nStep 2: Utility-scale BESS and pumped-hydro tie-ups make clean power dispatchable 24×7.\nStep 3: Option B is exact.", tr: "Match the exact phrase 'Bridging this temporal mismatch'." },
+      { q: "In the passage, the word 'dispatchable' most nearly means:", o: ["Available to be delivered on demand whenever needed","Impossible to store","Generated only at midnight","Expensive to transport"], ans: 0, s: "Step 1: Context: 'so clean power remains dispatchable round the clock.'\nStep 2: Round-the-clock availability on demand = dispatchable.\nStep 3: Option A is correct.", tr: "Context clue 'round the clock' = available on demand." },
+      { q: "Which dual strategy is Indian Railways using to target Net Zero by 2030?", o: ["Diesel engines and private buses","100% broad-gauge electrification combined with captive solar and wind power","Reducing station count and halting freight","Importing nuclear submarines"], ans: 1, s: "Step 1: Sentence 1 states: 'pairing 100% broad-gauge electrification with large-scale captive solar and wind generation.'\nStep 2: Option B matches directly.", tr: "Opening sentence gives the headline strategy." },
+      { q: "Where are solar developers installing panels according to the passage?", o: ["Inside underground tunnels","On vacant railway land parcels along tracks and expansive station rooftops","On top of moving freight containers","Only in desert states"], ans: 1, s: "Step 1: Sentence 2 specifies 'Vacant railway land parcels along track alignments and expansive station rooftops'.\nStep 2: Option B is exact.", tr: "Direct factual scan for 'solar developers'." }
+    ]
+  },
+  {
+    id: "rc_metro",
+    passage: "Rapid metro rail expansion across Tier-1 and Tier-2 Indian cities has significantly cut peak-hour commute times, yet ridership on several new corridors remains below initial feasibility projections. Urban transport planners attribute this gap not to high metro fares alone, but primarily to poor first- and last-mile connectivity: commuters hesitate to board a metro if reaching the station requires an unreliable or costly auto-rickshaw ride. Cities that integrated feeder e-buses, shaded pedestrian walkways, and unified National Common Mobility Card (NCMC) ticketing recorded up to 35% higher daily ridership within eighteen months of integration.",
+    qs: [
+      { q: "What do urban transport planners identify as the PRIMARY reason for below-projection ridership on new metro corridors?", o: ["Lack of air conditioning inside coaches","Poor first- and last-mile connectivity to and from metro stations","Excessively fast train speeds","Absence of underground stations"], ans: 1, s: "Step 1: Read sentence 2 ('attribute this gap not to high metro fares alone, but primarily to poor first- and last-mile connectivity').\nStep 2: Option B matches the primary cause.", tr: "'Not X alone, but primarily Y' — always pick Y!" },
+      { q: "What measurable impact did integrated feeder e-buses, walkways, and NCMC ticketing produce?", o: ["A 35% drop in metro speed","Up to 35% higher daily ridership within 18 months","Complete closure of bus routes","Doubling of auto-rickshaw fares"], ans: 1, s: "Step 1: Check the final sentence.\nStep 2: Cities with integrated feeder systems recorded up to 35% higher daily ridership within 18 months.\nStep 3: Option B is exact.", tr: "Scan for the percentage '35%' to verify instantly." },
+      { q: "The word 'feasibility' in the first sentence most closely refers to:", o: ["Practical viability and projected performance","Architectural decoration","Ticket paper quality","Driver salary"], ans: 0, s: "Step 1: Context: 'below initial feasibility projections.'\nStep 2: Feasibility studies estimate practical viability and projected ridership.\nStep 3: Option A is correct.", tr: "Feasible = practically viable / workable." },
+      { q: "Which of the following was NOT listed as part of the successful city integration package?", o: ["Feeder e-buses","Shaded pedestrian walkways","Unified NCMC ticketing","Free private parking for luxury cars"], ans: 3, s: "Step 1: Sentence 3 lists feeder e-buses, shaded pedestrian walkways, and unified NCMC ticketing.\nStep 2: Free private car parking is never mentioned.\nStep 3: Option D is correct.", tr: "Check off the 3 listed items; the leftover option is the answer." },
+      { q: "What is the author's main recommendation implied by the passage?", o: ["Stop building metro networks","Invest in multimodal feeder networks and unified ticketing alongside metro corridors","Increase metro fares to cover losses","Remove pedestrian walkways"], ans: 1, s: "Step 1: The passage shows metro tracks alone underperform without last-mile integration.\nStep 2: Evidence of +35% ridership implies cities should pair metros with feeder e-buses, walkways, and NCMC.\nStep 3: Option B captures this recommendation.", tr: "Implied recommendation = the proven solution highlighted in the closing sentence." }
+    ]
+  }
+];
+
+const HINDI_RC_PASSAGES = [
+  {
+    id: "hi_rc_1",
+    passage: "गद्यांश: भारत की ग्रामीण अर्थव्यवस्था में डिजिटल भुगतान और ई-नाम (e-NAM) मंडियों ने किसानों को बिचौलियों के शोषण से मुक्त करने की दिशा में बड़ा कदम उठाया है। पहले छोटे किसानों को अपनी उपज स्थानीय बाजार में कम कीमत पर बेचनी पड़ती थी क्योंकि उन्हें अन्य मंडियों के भाव की जानकारी नहीं होती थी। अब मोबाइल ऐप के माध्यम से किसान देश की सैकड़ों मंडियों के ताज़ा भाव देखकर बेहतर मूल्य प्राप्त कर रहे हैं। हालांकि, विशेषज्ञों का मानना है कि ग्रामीण क्षेत्रों में तेज़ इंटरनेट और कोल्ड-स्टोरेज चेन के विस्तार के बिना इस प्रणाली का पूर्ण लाभ नहीं मिल सकता।",
+    qs: [
+      { q: "गद्यांश के अनुसार, पहले छोटे किसानों को स्थानीय बाजार में कम कीमत पर उपज क्यों बेचनी पड़ती थी?", o: ["क्योंकि उन्हें अन्य मंडियों के ताज़ा भाव की जानकारी नहीं थी","क्योंकि उनके पास फसल नहीं होती थी","क्योंकि शहर की मंडियां बंद थीं","क्योंकि परिवहन मुफ्त था"], ans: 0, s: "चरण 1: गद्यांश के दूसरे वाक्य में स्पष्ट लिखा है कि किसानों को अन्य मंडियों के भाव की जानकारी नहीं होती थी।\nचरण 2: इसलिए विकल्प A सही है।", tr: "गद्यांश में 'क्योंकि' के ठीक बाद कारण दिया होता है।" },
+      { q: "विशेषज्ञों के अनुसार ई-नाम प्रणाली का पूर्ण लाभ पाने के लिए क्या आवश्यक है?", o: ["कृषि पर कर बढ़ाना","ग्रामीण क्षेत्रों में तेज़ इंटरनेट और कोल्ड-स्टोरेज चेन का विस्तार","सभी मंडियों को बंद करना","केवल नकद भुगतान"], ans: 1, s: "चरण 1: अंतिम वाक्य ('हालांकि, विशेषज्ञों का मानना है...') पढ़ें।\nचरण 2: तेज़ इंटरनेट और कोल्ड-स्टोरेज चेन का विस्तार आवश्यक बताया गया है।", tr: "'हालांकि' के बाद आने वाली शर्त ही विशेषज्ञ की मुख्य चेतावनी होती है।" },
+      { q: "ई-नाम (e-NAM) और डिजिटल भुगतान का मुख्य उद्देश्य क्या बताया गया है?", o: ["किसानों को बिचौलियों के शोषण से मुक्त कर बेहतर मूल्य दिलाना","किसानों से अधिक शुल्क लेना","शहरों की जनसंख्या बढ़ाना","विदेशी आयात बढ़ाना"], ans: 0, s: "चरण 1: पहले वाक्य में मुख्य उद्देश्य बिचौलियों के शोषण से मुक्ति और बेहतर मूल्य बताया गया है।", tr: "मुख्य उद्देश्य हमेशा प्रथम वाक्य में मिलता है।" },
+      { q: "'उपज' शब्द का सर्वाधिक उपयुक्त पर्यायवाची इस संदर्भ में क्या है?", o: ["पैदावार / फसल","कर्ज़","वर्षा","मशीन"], ans: 0, s: "चरण 1: कृषि संदर्भ में 'उपज' का अर्थ पैदावार या फसल होता है।", tr: "वाक्य के संदर्भ से शब्द का अर्थ पहचानें।" },
+      { q: "इस गद्यांश के लिए सबसे उपयुक्त शीर्षक क्या होगा?", o: ["शहरी यातायात","डिजिटल कृषि मंडियां: अवसर और बुनियादी चुनौतियां","वर्षा का महत्व","बैंकिंग का इतिहास"], ans: 1, s: "चरण 1: गद्यांश e-NAM के लाभ (अवसर) और इंटरनेट/कोल्ड-स्टोरेज (चुनौतियां) दोनों को दर्शाता है।", tr: "सर्वोत्तम शीर्षक लाभ और चुनौती दोनों को समेटता है।" }
+    ]
+  },
+  {
+    id: "hi_rc_2",
+    passage: "गद्यांश: जल संरक्षण आज केवल पर्यावरणविदों का मुद्दा नहीं रहा, बल्कि यह हर नागरिक के अस्तित्व का प्रश्न बन गया है। अनियंत्रित भू-जल दोहन और कंक्रीट के बढ़ते शहरीकरण के कारण वर्षा का जल भूमि में रिस नहीं पाता और नालों में बहकर व्यर्थ चला जाता है। यदि प्रत्येक भवन में वर्षा जल संचयन (Rainwater Harvesting) प्रणाली अनिवार्य कर दी जाए और पारंपरिक तालाबों को पुनर्जीवित किया जाए, तो गिरते भू-जल स्तर को एक दशक में स्थिर किया जा सकता है।",
+    qs: [
+      { q: "कंक्रीट के बढ़ते शहरीकरण का वर्षा जल पर क्या नकारात्मक प्रभाव पड़ रहा है?", o: ["वर्षा का जल भूमि में रिस नहीं पाता और व्यर्थ बह जाता है","तालाब अपने आप भर जाते हैं","भू-जल स्तर तेजी से बढ़ता है","बाढ़ पूरी तरह रुक जाती है"], ans: 0, s: "चरण 1: दूसरे वाक्य के अनुसार कंक्रीट शहरीकरण से वर्षा का जल भूमि में रिस नहीं पाता और नालों में व्यर्थ बह जाता है।", tr: "प्रभाव वाले वाक्य को सीधे पहचानें।" },
+      { q: "गिरते भू-जल स्तर को एक दशक में स्थिर करने के लिए गद्यांश में क्या उपाय सुझाए गए हैं?", o: ["अधिक बोरवेल खोदना","भवनों में वर्षा जल संचयन अनिवार्य करना और पारंपरिक तालाबों का पुनर्जीवन","पेड़ काटना","नदियों को बंद करना"], ans: 1, s: "चरण 1: अंतिम वाक्य में दोनों उपाय स्पष्ट रूप से लिखे हैं: Rainwater Harvesting और पारंपरिक तालाबों का पुनर्जीवन।", tr: "'यदि...' वाले वाक्य में समाधान दिया गया है।" },
+      { q: "'अस्तित्व' शब्द का इस संदर्भ में क्या अर्थ है?", o: ["जीवन का बने रहना / वजूद","मनोरंजन","व्यापार","यात्रा"], ans: 0, s: "चरण 1: 'नागरिक के अस्तित्व का प्रश्न' = जीवन/वजूद बने रहने का प्रश्न।", tr: "अस्तित्व = वजूद/जीवन।" },
+      { q: "गद्यांश के अनुसार जल संरक्षण आज किसका मुद्दा बन गया है?", o: ["केवल वैज्ञानिकों का","हर नागरिक के अस्तित्व का","केवल किसानों का","केवल उद्योगपतियों का"], ans: 1, s: "चरण 1: प्रथम वाक्य में स्पष्ट है कि यह केवल पर्यावरणविदों का नहीं, बल्कि हर नागरिक के अस्तित्व का प्रश्न है।", tr: "'केवल...नहीं, बल्कि...' के बाद सही उत्तर होता है।" },
+      { q: "गद्यांश का मूल संदेश क्या है?", o: ["शहर बनाना बंद करें","सामूहिक प्रयास और वर्षा जल संचयन से ही जल संकट का स्थायी हल संभव है","पानी का उपयोग पूरी तरह बंद करें","भू-जल कभी समाप्त नहीं होता"], ans: 1, s: "चरण 1: पूरा गद्यांश नागरिक जिम्मेदारी और वर्षा जल संचयन से जल संकट हल करने पर केंद्रित है।", tr: "मूल संदेश हमेशा सकारात्मक समाधान की ओर इशारा करता है।" }
     ]
   }
 ];
@@ -1817,14 +2061,16 @@ const HIGH_LEVEL_ENGLISH_BANK = [
   { en: "Identify the grammatically INCORRECT segment:\n'Neither the chief engineer nor his two deputies (A) / was willing to approve (B) / the revised bridge load blueprint. (C) / No Error (D)'", o: ["Segment A","Segment B","Segment C","No Error"], ans: 1, s: "With 'Neither...nor', the verb agrees with the nearer subject ('deputies' — plural), so 'were willing' is required.", tr: "Rule of Proximity for Neither...nor / Either...or." }
 ];
 
-function chEnglishStrict(chap, v, s, testNum) {
+function chEnglishStrict(chap, v, s, testNum, rcMeta = null) {
   const c = chap.toLowerCase();
   if (c.includes("english rc") || c.includes("comprehension")) {
-    const pIdx = (testNum + Math.floor(v / 5)) % SM_RC_PASSAGES.length;
-    const qIdx = (v + testNum) % SM_RC_PASSAGES[pIdx].qs.length;
+    // rcMeta guarantees 5 consecutive questions on Passage 1, then 5 consecutive questions on a DIFFERENT Passage 2!
+    const pIdx = rcMeta ? (rcMeta.passageIdx % SM_RC_PASSAGES.length) : ((testNum + Math.floor(v / 5)) % SM_RC_PASSAGES.length);
+    const qIdx = rcMeta ? (rcMeta.qIdx % 5) : (v % 5);
     const item = SM_RC_PASSAGES[pIdx];
     const qObj = item.qs[qIdx];
     return {
+      arch: `rc_${item.id}_q${qIdx}`,
       isEnglishOnly: true,
       passageEn: item.passage, passageHi: item.passage,
       en: qObj.q, hi: qObj.q,
@@ -1832,8 +2078,10 @@ function chEnglishStrict(chap, v, s, testNum) {
       sE: qObj.s, sH: qObj.s, trE: qObj.tr, trH: qObj.tr
     };
   }
-  const it = HIGH_LEVEL_ENGLISH_BANK[(v + testNum * 3) % HIGH_LEVEL_ENGLISH_BANK.length];
+  const idx = (v + testNum * 3) % HIGH_LEVEL_ENGLISH_BANK.length;
+  const it = HIGH_LEVEL_ENGLISH_BANK[idx];
   return {
+    arch: `eng_gram_${idx}`,
     isEnglishOnly: true,
     en: it.en, hi: it.en,
     oE: it.o, oH: it.o, ans: it.ans,
@@ -1841,7 +2089,22 @@ function chEnglishStrict(chap, v, s, testNum) {
   };
 }
 
-function generateQuestionMaster(exam, sub, chap, slotIdx, qNum, seed, sourceTag, testId) {
+function chHindiRCStrict(rcMeta) {
+  const pIdx = (rcMeta ? rcMeta.passageIdx : 0) % HINDI_RC_PASSAGES.length;
+  const qIdx = (rcMeta ? rcMeta.qIdx : 0) % 5;
+  const item = HINDI_RC_PASSAGES[pIdx];
+  const qObj = item.qs[qIdx];
+  return {
+    arch: `hirc_${item.id}_q${qIdx}`,
+    isEnglishOnly: false,
+    passageEn: item.passage, passageHi: item.passage,
+    en: qObj.q, hi: qObj.q,
+    oE: qObj.o, oH: qObj.o, ans: qObj.ans,
+    sE: qObj.s, sH: qObj.s, trE: qObj.tr, trH: qObj.tr
+  };
+}
+
+function generateQuestionMaster(exam, sub, chap, slotIdx, qNum, seed, sourceTag, testId, rcMeta = null) {
   const c = chap.toLowerCase(), sName = sub.name.toLowerCase();
   const testNum = extractTestNum(testId);
 
@@ -1853,9 +2116,13 @@ function generateQuestionMaster(exam, sub, chap, slotIdx, qNum, seed, sourceTag,
   const v = slotIdx + testNum * 3;
   let res;
 
-  // 2. STRICT ENGLISH SUBJECT / ENGLISH RC (NEVER TRANSLATED TO HINDI!)
-  if (sName === "english" || sName.includes("english (") || c.includes("english rc") || (sName.includes("hindi, english") && (c === "grammar" || c === "vocab")) || c.includes("synonym") || c.includes("antonym") || c.includes("one word") || c.includes("spelling") || c.includes("idiom") || c.includes("active-passive") || c.includes("direct-indirect") || c.includes("error spotting") || c.includes("cloze")) {
-    res = chEnglishStrict(chap, v, seed, testNum);
+  // 2A. HINDI UNSEEN PASSAGES (UPSSSC PET / JA / Lekhpal — 5Q per passage)
+  if (c.includes("passage 1") || c.includes("passage 2") || (sName.includes("hindi") && c.includes("comprehension"))) {
+    res = chHindiRCStrict(rcMeta || { passageIdx: c.includes("2") ? 1 : 0, qIdx: slotIdx % 5 });
+  }
+  // 2B. STRICT ENGLISH SUBJECT / ENGLISH RC (NEVER TRANSLATED TO HINDI!)
+  else if (sName === "english" || sName.includes("english (") || c.includes("english rc") || (sName.includes("hindi, english") && (c === "grammar" || c === "vocab")) || c.includes("synonym") || c.includes("antonym") || c.includes("one word") || c.includes("spelling") || c.includes("idiom") || c.includes("active-passive") || c.includes("direct-indirect") || c.includes("error spotting") || c.includes("cloze")) {
+    res = chEnglishStrict(chap, v, seed, testNum, rcMeta);
   }
   // 3. STRICT MATHS CHAPTERS
   else if (c.includes("number")||c.includes("bodmas")||c.includes("decimal")||c.includes("lcm")||c.includes("hcf")||c.includes("ratio")||c.includes("age")||c.includes("average")||c.includes("percentage")||c.includes("profit")||c.includes("discount")||c.includes("si-ci")||c.includes("time-")||c.includes("pipes")||c.includes("algebra")||c.includes("linear")||c==="ap"||c.includes("geometry")||c.includes("trig")||c.includes("mensur")||c.includes("area-vol")||c.includes("probab")||c.includes("stat")||c.includes("whole number")||c.includes("square root")) {
@@ -1896,7 +2163,16 @@ function buildQuestionsForTest(exam, testObj) {
   const isPYQ = testObj.type === "pyq_real" || testObj.type === "pyq_practice";
   const makeSourceTag = (qNum) => isPYQ ? `Source: ${exam.name} ${testObj.year || 2024} Shift ${testObj.shift || 2}, Q.No. ${qNum}` : `Mock • ${exam.name} #${testNum}`;
 
-  const createUniqueQ = (sub, chap, slotIndex, qNum) => {
+  const createUniqueQ = (sub, chap, slotIndex, qNum, rcMeta = null) => {
+    // If explicit 5-question RC block (rcMeta), lock the passage & question index directly so all 5Q belong to the same passage!
+    if (rcMeta) {
+      const qSeed = seedBase + slotIndex * 97 + qNum * 29 + testNum * 311;
+      const qObj = generateQuestionMaster(exam, sub, chap, slotIndex, qNum, qSeed, makeSourceTag(qNum), testObj.id, rcMeta);
+      const fp = shortHash(`${exam.id}|${chap}|${qObj.en}|${qObj.optionsEn[0]}`);
+      testUsedArchetypes.add(qObj.archetype || fp);
+      testLocalSeen.add(fp);
+      return qObj;
+    }
     // Pass 1: Enforce BOTH unique archetype (max 1 per type!) AND zero global/local repeat
     for (let attempt = 0; attempt < 30; attempt++) {
       const qSeed = seedBase + slotIndex * 97 + attempt * 1013 + qNum * 29 + testNum * 311;
@@ -1931,26 +2207,86 @@ function buildQuestionsForTest(exam, testObj) {
     return qObj;
   };
 
+  // SYLLABUS-BASED SECTION PLANNER (Guarantees 2 RC × 5Q = 10Q in Station Master, 5Q RC in SSC English, 2×5Q Hindi Passages in PET!)
+  const pushSyllabusSection = (sub, count, startQNum) => {
+    const pBase = (testNum * 2) % SM_RC_PASSAGES.length;
+    // 1. RRB Station Master — Logical & English RC (20Q = 5Q RC1 + 5Q RC2 + 10Q Logical Reasoning)
+    if (sub.id === "sm_logical") {
+      const logicChaps = sub.chapters.filter(ch => !ch.toLowerCase().includes("english rc"));
+      for (let j = 0; j < count; j++) {
+        const qNum = startQNum + j;
+        if (j < 5) {
+          questions.push(createUniqueQ(sub, "English RC 1", j, qNum, { passageIdx: pBase, qIdx: j }));
+        } else if (j < 10) {
+          questions.push(createUniqueQ(sub, "English RC 2", j, qNum, { passageIdx: (pBase + 1) % SM_RC_PASSAGES.length, qIdx: j - 5 }));
+        } else {
+          const chap = logicChaps[(testNum * 3 + (j - 10)) % logicChaps.length];
+          questions.push(createUniqueQ(sub, chap, j, qNum));
+        }
+      }
+      return;
+    }
+    // 2. SSC CGL / CHSL / MTS — English (25Q = 5Q Reading Comprehension + 20Q Grammar/Vocab)
+    if (sub.id === "cgl_eng" || sub.id === "chsl_eng" || sub.id === "mts_eng") {
+      const otherChaps = sub.chapters.filter(ch => !ch.toLowerCase().includes("comprehension"));
+      for (let j = 0; j < count; j++) {
+        const qNum = startQNum + j;
+        if (j < 5) {
+          questions.push(createUniqueQ(sub, "Comprehension", j, qNum, { passageIdx: (pBase + 2) % SM_RC_PASSAGES.length, qIdx: j }));
+        } else {
+          const chap = otherChaps[(testNum * 3 + (j - 5)) % otherChaps.length];
+          questions.push(createUniqueQ(sub, chap, j, qNum));
+        }
+      }
+      return;
+    }
+    // 3. UPSSSC PET — Hindi, English & Passages (20Q = 5Q Hindi Passage 1 + 5Q Hindi Passage 2 + 5Q Hindi Grammar + 5Q English)
+    if (sub.id === "pet_hindi_eng") {
+      const hiChaps = ["Sandhi-Vilom-Paryayvachi","Ling-Muhavare","Rachna"];
+      const enChaps = ["Grammar","Vocab"];
+      for (let j = 0; j < count; j++) {
+        const qNum = startQNum + j;
+        if (j < 5) questions.push(createUniqueQ(sub, "Passage 1", j, qNum, { passageIdx: 0, qIdx: j }));
+        else if (j < 10) questions.push(createUniqueQ(sub, "Passage 2", j, qNum, { passageIdx: 1, qIdx: j - 5 }));
+        else if (j < 15) questions.push(createUniqueQ(sub, hiChaps[(testNum + j) % hiChaps.length], j, qNum));
+        else questions.push(createUniqueQ(sub, enChaps[(testNum + j) % enChaps.length], j, qNum));
+      }
+      return;
+    }
+    // 4. Default Syllabus-Ordered Distribution across all chapters of the subject
+    for (let j = 0; j < count; j++) {
+      const qNum = startQNum + j;
+      const chap = sub.chapters[(testNum * 4 + j) % sub.chapters.length];
+      questions.push(createUniqueQ(sub, chap, startQNum + j, qNum));
+    }
+  };
+
   if (testObj.type === "chapter") {
     const sub = exam.subjects.find(s => s.id === testObj.subjectId) || exam.subjects[0];
-    for (let i = 0; i < 10; i++) questions.push(createUniqueQ(sub, testObj.chapterName, i, i + 1));
+    const chLow = (testObj.chapterName || "").toLowerCase();
+    if (chLow.includes("english rc") || (chLow.includes("comprehension") && !sub.name.toLowerCase().includes("hindi"))) {
+      // Chapter Test for English RC: 2 distinct passages × 5Q each = 10Q!
+      const pBase = (testNum * 2) % SM_RC_PASSAGES.length;
+      for (let i = 0; i < 10; i++) {
+        questions.push(createUniqueQ(sub, testObj.chapterName, i, i + 1, { passageIdx: (pBase + Math.floor(i / 5)) % SM_RC_PASSAGES.length, qIdx: i % 5 }));
+      }
+    } else if (chLow.includes("passage 1") || chLow.includes("passage 2")) {
+      for (let i = 0; i < 10; i++) {
+        questions.push(createUniqueQ(sub, testObj.chapterName, i, i + 1, { passageIdx: Math.floor(i / 5) % HINDI_RC_PASSAGES.length, qIdx: i % 5 }));
+      }
+    } else {
+      for (let i = 0; i < 10; i++) questions.push(createUniqueQ(sub, testObj.chapterName, i, i + 1));
+    }
   } else if (testObj.type === "sectional" || testObj.type === "pyq_practice") {
     const sub = exam.subjects.find(s => s.id === testObj.subjectId) || exam.subjects[0];
-    for (let i = 0; i < testObj.qCount; i++) {
-      const chap = sub.chapters[(testNum * 3 + i) % sub.chapters.length];
-      questions.push(createUniqueQ(sub, chap, i, i + 1));
-    }
+    pushSyllabusSection(sub, testObj.qCount, 1);
   } else {
     let globalIdx = 0;
     for (const sub of exam.subjects) {
       if (globalIdx >= testObj.qCount) break;
       const secLimit = Math.min(sub.qCount, testObj.qCount - globalIdx);
-      for (let j = 0; j < secLimit; j++) {
-        // Distinct starting chapter per testNum so Test #1..#20 have completely different patterns!
-        const chap = sub.chapters[(testNum * 4 + j) % sub.chapters.length];
-        questions.push(createUniqueQ(sub, chap, globalIdx, globalIdx + 1));
-        globalIdx++;
-      }
+      pushSyllabusSection(sub, secLimit, globalIdx + 1);
+      globalIdx += secLimit;
     }
     while (globalIdx < testObj.qCount) {
       const sub = exam.subjects[globalIdx % exam.subjects.length];
@@ -2018,7 +2354,44 @@ function switchAuthTab(mode) {
 
 function simpleHashPw(pw) { return shortHash("ep_salt_2026::" + pw); }
 
-function handleSignup() {
+// UNIQUE PERSISTENT DEVICE FINGERPRINT FOR SINGLE-DEVICE LOCK
+function getDeviceId() {
+  let did = safeGet("ep_device_id", "");
+  if (!did) {
+    did = "DEV-" + shortHash(navigator.userAgent + "::" + screen.width + "x" + screen.height + "::" + Date.now() + "::" + Math.random()).toUpperCase();
+    safeSet("ep_device_id", did);
+  }
+  return did;
+}
+const DEVICE_ID = getDeviceId();
+
+async function checkCloudDeviceLock(phone) {
+  if (!navigator.onLine || !CLOUD.supabaseUrl || !CLOUD.supabaseKey) return { allowed: true };
+  try {
+    const res = await fetch(`${CLOUD.supabaseUrl.replace(/\/$/,'')}/rest/v1/profiles?phone_number=eq.${encodeURIComponent(phone)}&select=active_device_id`, {
+      headers: { "apikey": CLOUD.supabaseKey, "Authorization": `Bearer ${CLOUD.supabaseKey}` }
+    });
+    if (!res.ok) return { allowed: true };
+    const rows = await res.json();
+    if (rows && rows.length && rows[0].active_device_id && rows[0].active_device_id !== DEVICE_ID) {
+      return { allowed: false, ownerDevice: rows[0].active_device_id };
+    }
+    return { allowed: true };
+  } catch (e) { return { allowed: true }; }
+}
+
+async function bindCloudDevice(acc) {
+  if (!navigator.onLine || !CLOUD.supabaseUrl || !CLOUD.supabaseKey) return;
+  try {
+    await fetch(`${CLOUD.supabaseUrl.replace(/\/$/,'')}/rest/v1/profiles`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "apikey": CLOUD.supabaseKey, "Authorization": `Bearer ${CLOUD.supabaseKey}`, "Prefer": "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ user_id: acc.user_id, phone_number: acc.phone_number, name: acc.name, exam_selected: acc.exam_selected, active_device_id: DEVICE_ID })
+    });
+  } catch (e) {}
+}
+
+async function handleSignup() {
   const name = document.getElementById("suName").value.trim();
   const phone = document.getElementById("suPhone").value.replace(/\D/g, "");
   const pw = document.getElementById("suPass").value;
@@ -2029,31 +2402,69 @@ function handleSignup() {
   if (phone.length !== 10) { showToast("❌ Please enter a valid 10-digit Mobile Number"); return; }
   if (pw.length < 4) { showToast("❌ Password must be at least 4 characters"); return; }
   if (pw !== pw2) { showToast("❌ Passwords do not match!"); return; }
-  if (ACCOUNTS[phone]) { showToast("⚠️ Ye Mobile Number pehle se registered hai. Log In karein."); switchAuthTab("login"); document.getElementById("loginPhone").value = phone; return; }
+  if (ACCOUNTS[phone]) {
+    showToast("⚠️ Ye Mobile Number pehle se registered hai. Log In karein.");
+    switchAuthTab("login");
+    document.getElementById("loginPhone").value = phone;
+    return;
+  }
 
-  const acc = { user_id: "usr_" + phone, phone_number: phone, name, pw_hash: simpleHashPw(pw), exam_selected: examId, created_at: new Date().toLocaleDateString("en-IN") };
+  const acc = {
+    user_id: "usr_" + phone, phone_number: phone, name,
+    pw_hash: simpleHashPw(pw), exam_selected: examId,
+    bound_device_id: DEVICE_ID,
+    created_at: new Date().toLocaleDateString("en-IN")
+  };
   ACCOUNTS[phone] = acc;
-  STATE.user = { user_id: acc.user_id, phone_number: phone, name, exam_selected: examId };
-  STATE.selectedExamId = examId;
   saveState();
-  bootApp();
-  showToast(`🎉 Account created! Welcome ${name}`);
+  await bindCloudDevice(acc);
+
+  // MANDATORY 2-STEP FLOW: After Sign Up, redirect to Log In screen (do NOT auto-login)
+  document.getElementById("suPass").value = "";
+  document.getElementById("suPass2").value = "";
+  switchAuthTab("login");
+  document.getElementById("loginPhone").value = phone;
+  document.getElementById("loginPass").value = "";
+  showToast(`✅ Sign Up safal! Ab apne Mobile No. aur Password se Log In karein.`);
 }
 
-function handleLogin() {
+async function handleLogin() {
   const phone = document.getElementById("loginPhone").value.replace(/\D/g, "");
   const pw = document.getElementById("loginPass").value;
   if (phone.length !== 10) { showToast("❌ Enter your 10-digit Mobile Number"); return; }
   if (!pw) { showToast("❌ Enter your Password"); return; }
-  const acc = ACCOUNTS[phone];
-  if (!acc) { showToast("❌ Account nahi mila. Pehle Sign Up karein!"); switchAuthTab("signup"); document.getElementById("suPhone").value = phone; return; }
-  if (acc.pw_hash !== simpleHashPw(pw)) { showToast("❌ Galat Password! Dobara try karein."); return; }
 
-  STATE.user = { user_id: acc.user_id, phone_number: acc.phone_number, name: acc.name, exam_selected: acc.exam_selected };
+  const acc = ACCOUNTS[phone];
+  if (!acc) {
+    showToast("❌ Account nahi mila! Pehle Step 1 (Sign Up) complete karein.");
+    switchAuthTab("signup");
+    document.getElementById("suPhone").value = phone;
+    return;
+  }
+  if (acc.pw_hash !== simpleHashPw(pw)) {
+    showToast("❌ Galat Password! Dobara try karein.");
+    return;
+  }
+
+  // STRICT SINGLE-DEVICE LOCK CHECK (Local + Cloud)
+  if (acc.bound_device_id && acc.bound_device_id !== DEVICE_ID) {
+    showToast("🚫 Single-Device Lock: Ye ID kisi doosre device par registered hai!");
+    return;
+  }
+  const cloudCheck = await checkCloudDeviceLock(phone);
+  if (!cloudCheck.allowed) {
+    showToast("🚫 Login Blocked: Ye ID pehle se doosre device par active hai! Ek ID sirf 1 device par chalegi.");
+    return;
+  }
+
+  acc.bound_device_id = DEVICE_ID;
+  ACCOUNTS[phone] = acc;
+  STATE.user = { user_id: acc.user_id, phone_number: acc.phone_number, name: acc.name, exam_selected: acc.exam_selected, device_id: DEVICE_ID };
   STATE.selectedExamId = acc.exam_selected || "station_master";
   saveState();
+  await bindCloudDevice(acc);
   bootApp();
-  showToast(`✅ Welcome back, ${acc.name}!`);
+  showToast(`✅ Welcome ${acc.name}! Device Locked: ${DEVICE_ID}`);
 }
 
 /* ============================================================================
@@ -2181,6 +2592,8 @@ function renderCurrentQuestion() {
   const idx = ACTIVE_TEST.currIdx, q = ACTIVE_TEST.questions[idx];
   ACTIVE_TEST.visited[idx] = true;
   document.getElementById("cbtQNum").textContent = `Question ${idx + 1} of ${ACTIVE_TEST.questions.length}`;
+  const prevBtn = document.getElementById("cbtPrevBtn");
+  if (prevBtn) { prevBtn.disabled = idx === 0; prevBtn.style.opacity = idx === 0 ? "0.45" : "1"; }
   renderCbtSections();
   const useHi = STATE.lang === "hi" && !q.isEnglishOnly;
   const passage = useHi ? q.passageHi : q.passageEn;
@@ -2195,6 +2608,7 @@ function renderCurrentQuestion() {
 }
 function selectOption(i) { ACTIVE_TEST.answers[ACTIVE_TEST.currIdx] = i; renderCurrentQuestion(); }
 function clearCurrentAnswer() { delete ACTIVE_TEST.answers[ACTIVE_TEST.currIdx]; renderCurrentQuestion(); }
+function prevQuestion() { if (ACTIVE_TEST.currIdx > 0) { ACTIVE_TEST.currIdx--; renderCurrentQuestion(); } else { showToast("ℹ️ Aap pehle question (Q.1) par hain"); } }
 function saveAndNext() { if (ACTIVE_TEST.currIdx < ACTIVE_TEST.questions.length - 1) { ACTIVE_TEST.currIdx++; renderCurrentQuestion(); } else confirmSubmitTest(); }
 function markForReviewNext() { ACTIVE_TEST.review[ACTIVE_TEST.currIdx] = true; saveAndNext(); }
 function jumpToQ(i) { ACTIVE_TEST.currIdx = i; closeModal(); renderCurrentQuestion(); }
@@ -2250,6 +2664,75 @@ function reattemptWrong(attemptId) {
   const wrongQs = a.questions.filter((q, i) => a.answers[i] !== undefined && a.answers[i] !== q.correctIndex);
   closeModal(); startTest({ id: a.test_id + "_wrong", type: "reattempt_wrong", title: "Wrong Practice — " + a.test_title, qCount: wrongQs.length, durationMin: Math.max(5, wrongQs.length * 2) }, true, wrongQs);
 }
+function deriveFormulaLabel(q, isHi) {
+  const c = (q.chapter_id || "").toLowerCase();
+  if (c.includes("profit") || c.includes("discount")) return isHi
+    ? "• विक्रय मूल्य (SP) = CP × (100 ± लाभ/हानि%) / 100<br>• क्रमिक छूट संबंध: MP × (1 − d₁/100) × (1 − d₂/100) = CP × (1 + लाभ%/100)<br>• बेईमान दुकानदार: वास्तविक लाभ% = [(वसूला गया मान − दिया गया वास्तविक भार) / वास्तविक भार] × 100<br>• समान SP पर समान लाभ% व हानि% (x%): शुद्ध हानि% = x² / 100"
+    : "• Selling Price (SP) = CP × (100 ± Profit/Loss%) / 100<br>• Successive Discount Link: MP × (1 − d₁/100)(1 − d₂/100) = CP × (1 + Profit%/100)<br>• Dishonest Trader: Actual Profit% = [(Charged Value − Actual Weight) / Actual Weight] × 100<br>• Same SP with equal +x% & −x%: Always Net Loss% = x² / 100";
+  if (c.includes("time-speed") || c.includes("time-distance") || c.includes("speed-velocity")) return isHi
+    ? "• मूल सूत्र: दूरी = चाल × समय | चाल परिवर्तन: km/h × (5/18) = m/s<br>• प्लेटफॉर्म पार करना: कुल दूरी = ट्रेन की लंबाई + प्लेटफॉर्म की लंबाई<br>• सापेक्ष चाल: विपरीत दिशा = (S₁ + S₂) | समान दिशा = |S₁ − S₂|<br>• समान दूरी हेतु औसत चाल = 2xy / (x + y)"
+    : "• Core Formula: Distance = Speed × Time | Unit Conversion: km/h × (5/18) = m/s<br>• Platform Crossing: Total Distance = Train Length + Platform Length<br>• Relative Speed: Opposite = (S₁ + S₂) | Same Direction = |S₁ − S₂|<br>• Equal-Distance Average Speed = 2xy / (x + y)";
+  if (c.includes("percentage")) return isHi
+    ? "• प्रतिशत परिवर्तन = [(नया मान − प्रारंभिक मान) / प्रारंभिक मान] × 100<br>• क्रमिक प्रतिशत प्रभाव: नेट% = a + b + (a × b) / 100<br>• चुनाव अंतर नियम: विजेता% − उपविजेता% = (2W − 100)% = जीत का अंतर<br>• मूल्य वृद्धि R% होने पर खपत कमी% = [R / (100 + R)] × 100"
+    : "• Percentage Change = [(New − Initial) / Initial] × 100<br>• Successive % Effect: Net% = a + b + (a × b) / 100<br>• Election Margin Rule: Winner% − Loser% = (2W − 100)% = Vote Majority<br>• Price rise R% ⇒ Consumption cut% = [R / (100 + R)] × 100";
+  if (c.includes("si-ci") || c.includes("si-average")) return isHi
+    ? "• साधारण ब्याज (SI) = (P × R × T) / 100<br>• चक्रवृद्धि मिश्रधन (A) = P × (1 + R/100)ⁿ | CI = A − P<br>• 2 वर्षों के लिए (CI − SI) का सटीक अंतर = P × (R / 100)²"
+    : "• Simple Interest (SI) = (P × R × T) / 100<br>• Compound Amount (A) = P × (1 + R/100)ⁿ | CI = A − P<br>• Exact 2-Year Difference: (CI − SI) = P × (R / 100)²";
+  if (c.includes("time-work") || c.includes("pipes")) return isHi
+    ? "• कार्य क्षमता (Efficiency) = कुल कार्य / समय (समय के व्युत्क्रमानुपाती)<br>• A व B साथ मिलकर: संयुक्त समय = (A × B) / (A + B)<br>• पाइप व रिसाव: टंकी भरने का शुद्ध समय = (F × E) / (E − F)<br>• श्रृंखला नियम: M₁ × D₁ × H₁ = M₂ × D₂ × H₂"
+    : "• Efficiency = Total Work / Time (inversely proportional to time)<br>• Together Time: (A × B) / (A + B)<br>• Pipe with Bottom Leak: Net Fill Time = (F × E) / (E − F)<br>• Chain Rule: M₁ × D₁ × H₁ = M₂ × D₂ × H₂";
+  if (c.includes("number") || c.includes("bodmas") || c.includes("lcm") || c.includes("hcf")) return isHi
+    ? "• BODMAS क्रम: कोष्ठक (Bracket) → का (Of) → भाग (÷) → गुणा (×) → जोड़ (+) → घटाव (−)<br>• इकाई अंक चक्रीयता: घात को 4 से भाग देकर शेषफल को नई घात बनाएं (शेष 0 ⇒ घात 4)<br>• LCM × HCF = पहली संख्या × दूसरी संख्या"
+    : "• BODMAS Order: Bracket → Of → Division (÷) → Multiplication (×) → Addition (+) → Subtraction (−)<br>• Unit Digit Cyclicity: Divide exponent by 4; use remainder as new power (rem 0 ⇒ power 4)<br>• LCM × HCF = First Number × Second Number";
+  if (c.includes("algebra") || c.includes("linear") || c === "ap") return isHi
+    ? "• बीजगणित सर्वसमिका: यदि x + 1/x = k, तो x² + 1/x² = k² − 2 और x³ + 1/x³ = k³ − 3k<br>• समांतर श्रेणी (AP): nवां पद Tₙ = a + (n − 1)d | योग Sₙ = (n/2)[2a + (n − 1)d]"
+    : "• Algebraic Identities: If x + 1/x = k, then x² + 1/x² = k² − 2 and x³ + 1/x³ = k³ − 3k<br>• Arithmetic Progression: Tₙ = a + (n − 1)d | Sₙ = (n/2)[2a + (n − 1)d]";
+  if (c.includes("geometry") || c.includes("trig") || c.includes("mensur") || c.includes("area-vol")) return isHi
+    ? "• बहुभुज: विकर्ण = n(n − 3)/2 | अंतः कोणों का योग = (n − 2) × 180°<br>• त्रिकोणमिति: sin θ = P/H, cos θ = B/H, tan θ = P/B | पाइथागोरस: H² = P² + B²<br>• बेलन आयतन = πr²h | समचतुर्भुज क्षेत्रफल = ½ × d₁ × d₂"
+    : "• Polygon Rules: Diagonals = n(n − 3)/2 | Interior Angle Sum = (n − 2) × 180°<br>• Trigonometry: sin θ = P/H, cos θ = B/H, tan θ = P/B | H² = P² + B²<br>• Cylinder Volume = πr²h | Rhombus Area = ½ × d₁ × d₂";
+  if (c.includes("clock") || c.includes("calendar")) return isHi
+    ? "• घड़ी कोण सूत्र: θ = |30H − 5.5M| | प्रतिवर्ती कोण (Reflex) = 360° − छोटा कोण (>180°)<br>• संपाती (0°): M = (60 × H) / 11 मिनट<br>• कैलेंडर विषम दिन: सामान्य वर्ष = +1 दिन | लीप वर्ष (29 Feb शामिल) = +2 दिन"
+    : "• Clock Angle Formula: θ = |30H − 5.5M| | Reflex Angle = 360° − Smaller Angle (>180°)<br>• Coincide Time (0°): M = (60 × H) / 11 minutes past H<br>• Calendar Odd Days: Ordinary Year = +1 | Leap Year (crossing Feb 29) = +2";
+  if (c.includes("syllogism")) return isHi
+    ? "• वेन आरेख नियम: 'केवल कुछ A, B हैं' = (कुछ A, B हैं) + (कुछ A, B नहीं हैं) — इसमें 'सभी A के B होने की संभावना' सदैव गलत होती है<br>• पूरक जोड़ा (Either-Or): दोनों निष्कर्ष संदिग्ध हों + समान पद हों + (कुछ + कोई नहीं)"
+    : "• Venn Diagram Rule: 'Only a few A are B' = BOTH (Some A are B) AND (Some A are NOT B) — blocks 'All A can be B'<br>• Complementary Pair (Either-Or): Both individually doubtful + identical terms + (Some & No)";
+  if (c.includes("binary")) return isHi
+    ? "• सत्यवादी (TT): सभी कथन सत्य | झूठा (FF): सभी कथन असत्य | परिवर्तक (TF/FT): एक सत्य, एक असत्य<br>• विरोधाभास नियम: यदि दो व्यक्ति एक-दूसरे का सीधा खंडन करें, तो ठीक एक सत्य और एक असत्य होता है"
+    : "• Truth-teller (TT): All statements True | Liar (FF): All False | Alternator: TF or FT<br>• Contradiction Rule: In any directly contradicting pair, exactly one speaks truth and one lies";
+  if (c.includes("blood") || c.includes("family")) return isHi
+    ? "• पीढ़ी स्तर (Generation Gap): माता/पिता (+1), दादा/दादी/नाना/नानी (+2), भाई/बहन/पति/पत्नी (0), पुत्र/पुत्री (−1)<br>• कूट संबंध में दिशा (P→Q बनाम Q→P) ध्यान से जांचें"
+    : "• Generation Levels: Parents (+1), Grandparents (+2), Siblings/Spouse (0), Children (−1)<br>• Always verify forward (P→Q) vs reverse (Q→P) direction in coded expressions";
+  if (c.includes("di") || c.includes("graph") || c.includes("table") || c.includes("pie") || c.includes("scatter") || c.includes("venn") || c.includes("sufficiency")) return isHi
+    ? "• DI मुख्य सूत्र: राजस्व = व्यय × (1 + लाभ%/100) | भारित लाभ% = (कुल लाभ / कुल व्यय) × 100<br>• पाई चार्ट: 1% = 3.6° | औसत अंतर = |योग₁ − योग₂| / N<br>• वेन आरेख: 'केवल एक' = Only A + Only B | 'कम से कम एक' = कुल − Neither"
+    : "• DI Core Formulas: Revenue = Expenditure × (1 + Profit%/100) | Weighted Profit% = (Total Profit / Total Exp) × 100<br>• Pie Chart: 1% = 3.6° | Difference of Averages = |Sum₁ − Sum₂| / N<br>• Venn Diagram: 'Exactly One' = Only A + Only B | 'At Least One' = Total − Neither";
+  if (c.includes("work-power") || c.includes("kinetic") || c.includes("electric") || c.includes("friction") || c.includes("heat") || c.includes("unit") || c.includes("mass")) return isHi
+    ? "• गतिज ऊर्जा KE = ½mv² (KE ∝ v²) | स्थितिज ऊर्जा PE = mgh | शक्ति P = W/t = [ML²T⁻³]<br>• ओम का नियम: V = IR | समानांतर प्रतिरोध: Req = R₁R₂ / (R₁ + R₂) | विद्युत शक्ति P = V²/R<br>• घर्षण बल f = μmg | तापमान रूपांतरण: F = (9/5)C + 32 | घनत्व ρ = Mass / Volume"
+    : "• Kinetic Energy KE = ½mv² (KE ∝ v²) | Potential Energy PE = mgh | Power P = W/t = [ML²T⁻³]<br>• Ohm's Law: V = IR | Parallel Resistors: Req = R₁R₂ / (R₁ + R₂) | Power P = V²/R<br>• Friction f = μmg | Temperature: F = (9/5)C + 32 | Density ρ = Mass / Volume";
+  if (c.includes("english") || q.isEnglishOnly) return "• RC Rules: (1) Main Idea = Opening + Closing synthesis; (2) Inference = Must be logically true without outside assumptions; (3) Tone = Evaluate balanced vs emotional cues.<br>• Grammar Rules: Scarcely/Hardly...when | Neither...nor (Proximity verb agreement) | Past Perfect Passive = had + been + V3.";
+  return isHi
+    ? `• अध्याय "${q.chapter_id}" का मानक परीक्षा नियम एवं मूल अवधारणा — सटीक तुलना व क्रमबद्ध मूल्यांकन लागू करें।`
+    : `• Standard Syllabus Rule & Core Concept for "${q.chapter_id}" — apply structured elimination and exact relation checks.`;
+}
+
+function formatDetailedSteps(q, sol, opts, isHi) {
+  const letters = ["A","B","C","D"];
+  const ansText = opts[q.correctIndex] || "";
+  const lines = String(sol || "").split("\n").map(l => l.trim()).filter(Boolean);
+  let stepHtml = "";
+  if (lines.length === 1 && !lines[0].toLowerCase().startsWith("step") && !lines[0].startsWith("चरण")) {
+    // Expand single-line explanation into explicit Given / Step 1 / Step 2 / Final Answer
+    stepHtml = isHi
+      ? `<b>चरण 1 (विश्लेषण):</b> प्रश्न की दी गई शर्तों और मानों को सूत्र में रखें।<br><b>चरण 2 (गणना / तर्क):</b> ${lines[0]}<br><b>अंतिम उत्तर:</b> सही विकल्प <b>(${letters[q.correctIndex]}) ${ansText}</b> है।`
+      : `<b>Step 1 (Setup):</b> Identify the given parameters from the question and apply the core formula/rule above.<br><b>Step 2 (Calculation / Deduction):</b> ${lines[0]}<br><b>Final Answer:</b> Correct Option is <b>(${letters[q.correctIndex]}) ${ansText}</b>.`;
+  } else {
+    stepHtml = lines.map((l, idx) => {
+      if (/^(step|चरण)/i.test(l)) return `<b>${l.split(":")[0]}:</b>${l.slice(l.indexOf(":")+1)}`;
+      return `<b>${isHi ? "चरण" : "Step"} ${idx + 1}:</b> ${l}`;
+    }).join("<br>") + `<br><b>${isHi ? "अंतिम उत्तर" : "Final Answer"}:</b> <b>(${letters[q.correctIndex]}) ${ansText}</b>`;
+  }
+  return stepHtml;
+}
+
 function openSolutionsView(attemptId, filter = "all") {
   const a = STATE.attempts.find(x => x.attempt_id === attemptId); if (!a) return;
   const letters = ["A","B","C","D"], bmIds = new Set(STATE.bookmarks.map(b => b.id));
@@ -2267,7 +2750,11 @@ function openSolutionsView(attemptId, filter = "all") {
       ${passage ? `<div class="passage-box">${passage}</div>` : ''}
       <div class="q-text" style="font-size:14.5px;margin-bottom:8px;">${text}</div>
       ${opts.map((o, oi) => `<div class="opt-item ${oi===q.correctIndex?'correct':(oi===userAns&&isWrong?'wrong':'')}" style="padding:8px 10px;margin-bottom:5px;cursor:default;"><div class="opt-letter">${letters[oi]}</div><div>${o}</div></div>`).join("")}
-      <div class="sol-box"><b>💡 Solution:</b><br>${sol.replace(/\n/g,'<br>')}<div class="sol-trick"><b>⚡ Shortcut / Formula:</b> ${trick}</div></div>
+      <div class="sol-box">
+        <div class="sol-formula"><b>1️⃣ ${STATE.lang==='hi'?'प्रयुक्त सूत्र एवं नियम (Formulas & Rules)':'Part 1 — Formulas & Rules Used'}:</b><br>${deriveFormulaLabel(q, STATE.lang==='hi')}</div>
+        <div class="sol-detail"><b>2️⃣ ${STATE.lang==='hi'?'विस्तृत चरण-दर-चरण हल (Step-by-Step Solution)':'Part 2 — Detailed Step-by-Step Solution'}:</b><br>${formatDetailedSteps(q, sol, opts, STATE.lang==='hi')}</div>
+        <div class="sol-trick"><b>3️⃣ ${STATE.lang==='hi'?'शॉर्टकट ट्रिक (Exam Shortcut Method)':'Part 3 — Exam Shortcut Trick'}:</b><br>${trick}</div>
+      </div>
     </div>`;
   });
   if (!itemsHtml) itemsHtml = `<div style="text-align:center;padding:20px;color:var(--muted);">No questions match filter.</div>`;
@@ -2285,7 +2772,16 @@ function openBookmarksView() {
   openModal(`<h3>🔖 Bookmarks (${STATE.bookmarks.length})</h3>` + STATE.bookmarks.map((q,i)=>`<div class="card"><div class="sol-meta">${q.exam_id.toUpperCase()} • ${q.chapter_id}</div><div style="font-weight:700;margin:4px 0;">${STATE.lang==='hi'?q.hi:q.en}</div><div style="color:var(--accent);font-weight:700;font-size:12.5px;">✅ ${(STATE.lang==='hi'?q.optionsHi:q.optionsEn)[q.correctIndex]}</div><button class="link-btn" style="color:var(--danger);margin-top:5px;" onclick="STATE.bookmarks.splice(${i},1);saveState();openBookmarksView();">Remove</button></div>`).join("") + `<button class="btn btn-outline" onclick="closeModal()">Close</button>`);
 }
 function openProfileModal() {
-  openModal(`<h3>👤 Profile</h3><div class="card"><div><b>Name:</b> ${STATE.user.name}</div><div><b>Login ID (Mobile):</b> +91 ${STATE.user.phone_number}</div><div><b>Attempts:</b> ${STATE.attempts.length}</div></div><button class="btn btn-primary" onclick="openCloudConfigModal()">☁️ Online Cloud Sync Settings</button><button class="btn btn-danger" style="margin-top:8px;" onclick="STATE.user=null;saveState();closeModal();bootApp();">🚪 Logout</button>`);
+  openModal(`<h3>👤 Profile & Device Security</h3>
+    <div class="card">
+      <div><b>Name:</b> ${STATE.user.name}</div>
+      <div><b>Login ID (Mobile):</b> +91 ${STATE.user.phone_number}</div>
+      <div><b>Locked Device ID:</b> <span style="color:var(--accent);font-weight:800;">${DEVICE_ID}</span></div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">🔒 Single-Device Policy Active: Ye ID kisi aur device par login nahi ho sakti.</div>
+      <div style="margin-top:6px;"><b>Total Attempts:</b> ${STATE.attempts.length}</div>
+    </div>
+    <button class="btn btn-primary" onclick="openCloudConfigModal()">☁️ Online Cloud Sync Settings</button>
+    <button class="btn btn-danger" style="margin-top:8px;" onclick="STATE.user=null;saveState();closeModal();bootApp();switchAuthTab('login');">🚪 Logout</button>`);
 }
 function openCloudConfigModal() {
   openModal(`<h3 style="margin-bottom:6px;">☁️ Online Cloud Sync (Supabase Free)</h3>
@@ -2295,7 +2791,7 @@ function openCloudConfigModal() {
     <label class="field-label">Supabase Anon Key</label>
     <input id="sbKeyIn" class="input-box" style="margin-bottom:10px;" value="${CLOUD.supabaseKey}" placeholder="eyJhbGciOi...">
     <button class="btn btn-success" onclick="CLOUD.supabaseUrl=document.getElementById('sbUrlIn').value.trim();CLOUD.supabaseKey=document.getElementById('sbKeyIn').value.trim();safeSet('ep10_cloud',JSON.stringify(CLOUD));updateOnlinePill();showToast('☁️ Cloud config saved!');closeModal();">Save Cloud Config</button>
-    <button class="btn btn-outline" style="margin-top:8px;" onclick="if(confirm('Reset zero-repeat registry?')){GLOBAL_USED_FP.clear();safeRemove('ep12_used_fp');showToast('Repeat registry cleared');}">Reset Zero-Repeat Registry (${GLOBAL_USED_FP.size})</button>`);
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="if(confirm('Reset zero-repeat registry?')){GLOBAL_USED_FP.clear();safeRemove('ep13_used_fp');showToast('Repeat registry cleared');}">Reset Zero-Repeat Registry (${GLOBAL_USED_FP.size})</button>`);
 }
 function openModal(html) { document.getElementById("modalSheet").innerHTML = html; document.getElementById("modalBg").classList.remove("hidden"); }
 function closeModal() { document.getElementById("modalBg").classList.add("hidden"); }
