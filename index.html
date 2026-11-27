@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="100% FREE Online CBT Mock Test Platform for RRB, SSC & UPSSSC Exams (2026 Pattern)">
-<title>ExamPrep Online FREE v10 — Pause & Back + Previous Question Fixed</title>
+<title>ExamPrep Online FREE v11 — Zero-Crash Test Open & Manual Resume</title>
 <style>
   :root {
     --primary: #0ea5e9;
@@ -2262,16 +2262,19 @@ function generateQuestionMaster(exam, sub, chap, slotIdx, qNum, seed, sourceTag,
   if (!res || !Array.isArray(res.oE)) {
     res = { en: `Practice Question (${chap})`, hi: `अभ्यास प्रश्न (${chap})`, oE: ["Option A","Option B","Option C","Option D"], oH: ["विकल्प A","विकल्प B","विकल्प C","विकल्प D"], ans: 0, sE: "Step 1: Apply standard concept.", sH: "चरण 1: मानक नियम लागू करें।", trE: "Check options carefully.", trH: "विकल्प ध्यान से जांचें।" };
   }
+  const safeOE = (Array.isArray(res.oE) && res.oE.length) ? res.oE : ["Option A","Option B","Option C","Option D"];
+  const safeOH = (Array.isArray(res.oH) && res.oH.length) ? res.oH : safeOE;
   return {
     id: `${exam.id}_${testId}_q${qNum}`, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name,
     archetype: res.arch || `${sub.id}::${chap}::v${v % 6}`,
     isEnglishOnly: !!res.isEnglishOnly,
     difficulty: (slotIdx % 10) < 4 ? "Moderate" : "Hard", source: sourceTag,
     passageEn: res.passageEn || "", passageHi: res.isEnglishOnly ? (res.passageEn || "") : (res.passageHi || ""),
-    en: res.en || "", hi: res.isEnglishOnly ? (res.en || "") : (res.hi || res.en || ""),
-    optionsEn: res.oE, optionsHi: res.isEnglishOnly ? res.oE : (res.oH || res.oE),
-    correctIndex: typeof res.ans === "number" ? res.ans : 0,
-    solEn: res.sE || "", solHi: res.sH || res.sE || "", trickEn: res.trE || "", trickHi: res.trH || res.trE || ""
+    en: res.en || `Question ${qNum}`, hi: res.isEnglishOnly ? (res.en || `Question ${qNum}`) : (res.hi || res.en || `प्रश्न ${qNum}`),
+    optionsEn: safeOE, optionsHi: res.isEnglishOnly ? safeOE : safeOH,
+    correctIndex: typeof res.ans === "number" && res.ans >= 0 && res.ans < safeOE.length ? res.ans : 0,
+    solEn: res.sE || "Apply standard exam rule step-by-step.", solHi: res.sH || res.sE || "चरणबद्ध नियम लागू करें।",
+    trickEn: res.trE || "Eliminate extreme options first.", trickHi: res.trH || res.trE || "अतिवादी विकल्प हटाएं।"
   };
 }
 
@@ -2649,7 +2652,6 @@ function bootApp() {
   if (!STATE.user) { document.getElementById("authScreen").classList.remove("hidden"); document.getElementById("appShell").classList.add("hidden"); return; }
   document.getElementById("authScreen").classList.add("hidden"); document.getElementById("appShell").classList.remove("hidden");
   updateOnlinePill(); renderExamSelector(); renderMainContent();
-  restoreActiveTestIfSaved();
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden && ACTIVE_TEST) persistActiveTestSnapshot(); });
 window.addEventListener("pagehide", () => { if (ACTIVE_TEST) persistActiveTestSnapshot(); });
@@ -2907,7 +2909,8 @@ function renderCurrentQuestion() {
   const useHi = STATE.lang === "hi" && !q.isEnglishOnly;
   const passage = useHi ? q.passageHi : q.passageEn;
   const text = useHi ? q.hi : q.en;
-  const opts = useHi ? q.optionsHi : q.optionsEn;
+  const rawOpts = useHi ? q.optionsHi : q.optionsEn;
+  const opts = Array.isArray(rawOpts) && rawOpts.length ? rawOpts : (Array.isArray(q.optionsEn) && q.optionsEn.length ? q.optionsEn : ["A","B","C","D"]);
   const sel = ACTIVE_TEST.answers[idx], letters = ["A","B","C","D"];
   document.getElementById("cbtBody").innerHTML = `
     ${q.graphHtml ? `<div class="di-box">${q.graphHtml}</div>` : ''}
