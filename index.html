@@ -182,7 +182,7 @@
 
     <div class="free-banner">
       ✅ 100% FREE Forever — Step 1: Sign Up → Step 2: Log In.<br>
-      🔒 Single-Device Lock: Ek ID/Password sirf 1 device par chalega.
+      ℹ️ Demo login is device/browser-local. Secure accounts & device lock need server authentication.
     </div>
 
     <!-- LOGIN FORM -->
@@ -2350,7 +2350,11 @@ function generateQuestionMaster(exam, sub, chap, slotIdx, qNum, seed, sourceTag,
 function qFingerprint(exam, chap, q) { return shortHash(`${exam.id}|${chap}|${q.en}|${(q.optionsEn || []).map(String).slice().sort().join("~")}`); }
 function buildQuestionsForTest(exam, testObj) {
   const testLocalSeen = new Set();
-  const testUsedArchetypes = new Set(); // STRICT: Max 1 question per archetype/type in the same test!
+  const testUsedArchetypes = new Set();
+  // Avoid recycling question text from completed attempts for this exam on this device.
+  const previouslyUsed = new Set((STATE.attempts || [])
+    .filter(a => a.exam_id === exam.id && a.user_id === STATE.user.user_id)
+    .flatMap(a => (a.questions || []).map(q => qFingerprint(exam, q.chapter_id || q.chapterName || "", q))));
   const questions = [];
   const testNum = extractTestNum(testObj.id);
   const seedBase = hashStr(`${exam.id}::${testObj.id}::T${testNum}`);
@@ -2373,7 +2377,7 @@ function buildQuestionsForTest(exam, testObj) {
       const qObj = generateQuestionMaster(exam, sub, chap, slotIndex + attempt, qNum, qSeed, makeSourceTag(qNum), testObj.id);
       const fp = qFingerprint(exam, chap, qObj);
       const archKey = qObj.archetype || fp;
-      if (!testUsedArchetypes.has(archKey) && !testLocalSeen.has(fp)) {
+      if (!testUsedArchetypes.has(archKey) && !testLocalSeen.has(fp) && !previouslyUsed.has(fp)) {
         testUsedArchetypes.add(archKey); testLocalSeen.add(fp); return qObj;
       }
     }
@@ -2383,7 +2387,7 @@ function buildQuestionsForTest(exam, testObj) {
       const qObj = generateQuestionMaster(exam, sub, chap, slotIndex + attempt, qNum, qSeed, makeSourceTag(qNum), testObj.id);
       const fp = qFingerprint(exam, chap, qObj);
       const archKey = qObj.archetype || fp;
-      if (!testUsedArchetypes.has(archKey) && !testLocalSeen.has(fp)) {
+      if (!testUsedArchetypes.has(archKey) && !testLocalSeen.has(fp) && !previouslyUsed.has(fp)) {
         testUsedArchetypes.add(archKey); testLocalSeen.add(fp); return qObj;
       }
     }
@@ -2728,7 +2732,7 @@ async function handleLogin() {
   saveState();
   await bindCloudDevice(acc);
   bootApp();
-  showToast(`✅ Welcome ${acc.name}! Device Locked: ${DEVICE_ID}`);
+  showToast(`✅ Welcome ${acc.name}! Login is stored locally on this browser.`);
 }
 
 /* ============================================================================
@@ -2751,27 +2755,36 @@ function switchTab(tab) { STATE.activeTab = tab; document.querySelectorAll(".tab
 function getCurrentExam() { return EXAMS.find(e => e.id === STATE.selectedExamId) || EXAMS[0]; }
 function getTestAttempts(testId) { return STATE.attempts.filter(a => a.test_id === testId && a.user_id === STATE.user.user_id); }
 
-function getPausedSnapshot() {
-  if (!STATE.user) return null;
+function getPausedSnapshots() {
+  if (!STATE.user) return [];
   try {
-    const raw = safeGet("ep_active_cbt_v8", "");
-    if (!raw) return null;
-    const snap = JSON.parse(raw);
-    return (snap && snap.user_id === STATE.user.user_id && snap.testObj) ? snap : null;
-  } catch (e) { return null; }
+    let list = JSON.parse(safeGet("ep_paused_cbt_v1", "[]"));
+    if (!Array.isArray(list)) list = [];
+    const legacyRaw = safeGet("ep_active_cbt_v8", "");
+    if (legacyRaw) { try { const old = JSON.parse(legacyRaw); if (old && old.user_id === STATE.user.user_id && old.testObj && !list.some(x => x.attempt_id === old.attempt_id)) list.push(old); } catch (_) {} }
+    return list.filter(x => x && x.user_id === STATE.user.user_id && x.testObj);
+  } catch (_) { return []; }
 }
+function saveTestSnapshots(list) {
+  safeSet("ep_paused_cbt_v1", JSON.stringify(list));
+  if (list.length) safeSet("ep_active_cbt_v8", JSON.stringify(list[list.length - 1])); else safeRemove("ep_active_cbt_v8");
+}
+function getPausedSnapshot(testId) {
+  const list = getPausedSnapshots().filter(x => x.paused);
+  return testId ? (list.find(x => x.testObj.id === testId) || null) : (list[0] || null);
+}
+function removeTestSnapshot(attemptId) { saveTestSnapshots(getPausedSnapshots().filter(x => x.attempt_id !== attemptId)); }
 function renderTestCard(exam, t) {
   TEST_REGISTRY[t.id] = t;
-  const pausedSnap = getPausedSnapshot();
-  const isPausedThis = pausedSnap && pausedSnap.testObj.id === t.id;
+  const pausedSnap = getPausedSnapshot(t.id);
   const atts = getTestAttempts(t.id), attempted = atts.length > 0;
-  let statsHtml = "", actionHtml = isPausedThis
-    ? `<button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="restoreActiveTestIfSaved()">▶ Resume Paused (Q.${(pausedSnap.currIdx||0)+1})</button>`
+  let statsHtml = "", actionHtml = pausedSnap
+    ? `<button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="restoreActiveTestIfSaved('${pausedSnap.testObj.id}')">▶ Resume (Q.${(pausedSnap.currIdx||0)+1})</button>`
     : `<button class="btn btn-primary btn-sm" onclick="startTestById('${t.id}', false)">▶ Start Test</button>`;
   if (attempted) {
     const last = atts[atts.length - 1], best = Math.max(...atts.map(a => a.score));
     statsHtml = `<div class="tc-stats"><span>✅ Attempted</span><span>Last: <b>${last.score}/${last.max_score}</b></span><span>Best: <b>${best}/${last.max_score}</b></span><span>Attempts: <b>${atts.length}</b></span><span>Date: ${last.date.split(",")[0]}</span></div>`;
-    actionHtml = `<button class="btn btn-success btn-sm" onclick="openResultModal('${last.attempt_id}')">📊 View Result</button><button class="btn btn-outline btn-sm" onclick="startTestById('${t.id}', true)">🔁 Reattempt</button>`;
+    actionHtml = `<button class="btn btn-success btn-sm" onclick="openResultModal('${last.attempt_id}')">📊 View Result</button>${pausedSnap ? `<button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="restoreActiveTestIfSaved('${pausedSnap.testObj.id}')">▶ Resume (Q.${(pausedSnap.currIdx||0)+1})</button>` : ''}<button class="btn btn-outline btn-sm" onclick="startTestById('${t.id}', true)">🔁 Reattempt</button>`;
   }
   return `<div class="test-card ${attempted ? 'attempted' : ''}">
     <div class="tc-head"><div class="tc-title">${t.title}</div><span class="badge ${attempted ? 'badge-attempted' : (t.type==='pyq_real'?'badge-pyq':'badge-free')}">${attempted ? 'Attempted ✅' : (t.type==='pyq_real'?'PYQ-STYLE':'100% FREE')}</span></div>
@@ -2846,7 +2859,7 @@ function renderMyAttemptsTab(el) {
   const filtered = STATE.attemptsFilterExam === "ALL" ? userAtts : userAtts.filter(a => a.exam_id === STATE.attemptsFilterExam);
   let html = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="font-size:15.5px;">📊 My Attempts (${filtered.length})</h3><span class="badge badge-free">+91 ${esc(STATE.user.phone_number)}</span></div><select class="filter-select" style="width:100%;" onchange="STATE.attemptsFilterExam=this.value;renderMainContent();"><option value="ALL">All Exams</option>${EXAMS.map(e=>`<option value="${e.id}" ${STATE.attemptsFilterExam===e.id?'selected':''}>${e.name}</option>`).join("")}</select></div>`;
   if (!filtered.length) html += `<div class="card" style="text-align:center;padding:28px;color:var(--muted);">No attempts yet.</div>`;
-  else filtered.forEach(a => { html += `<div class="test-card attempted" onclick="openResultModal('${a.attempt_id}')" style="cursor:pointer;"><div class="tc-head"><div class="tc-title">${a.test_title} ${a.is_reattempt?'<span class="badge badge-new">Reattempt #'+a.attempt_number+'</span>':''}</div><span class="badge ${a.passed?'badge-attempted':'badge-pyq'}">${a.passed?'PASS ✅':'BELOW CUTOFF'}</span></div><div class="tc-meta"><span>🏛 ${a.exam_name}</span><span>📅 ${a.date}</span><span>⏱ ${a.time_taken}</span></div><div class="tc-stats"><span>Score: <b>${a.score}/${a.max_score}</b></span><span>Accuracy: <b>${a.accuracy}%</b></span><span>Est. Rank: <b>#${a.rank}</b></span></div></div>`; });
+  else filtered.forEach(a => { html += `<div class="test-card attempted" onclick="openResultModal('${a.attempt_id}')" style="cursor:pointer;"><div class="tc-head"><div class="tc-title">${a.test_title} ${a.is_reattempt?'<span class="badge badge-new">Reattempt #'+a.attempt_number+'</span>':''}</div><span class="badge ${a.passed?'badge-attempted':'badge-pyq'}">${a.passed?'PASS ✅':'BELOW CUTOFF'}</span></div><div class="tc-meta"><span>🏛 ${a.exam_name}</span><span>📅 ${a.date}</span><span>⏱ ${a.time_taken}</span></div><div class="tc-stats"><span>Score: <b>${a.score}/${a.max_score}</b></span><span>Accuracy: <b>${a.accuracy}%</b></span></div></div>`; });
   el.innerHTML = html;
 }
 
@@ -2875,33 +2888,22 @@ function startTestById(testId, isReattempt) {
   startTest(t, isReattempt);
 }
 function persistActiveTestSnapshot() {
-  if (!ACTIVE_TEST || !STATE.user) { safeRemove("ep_active_cbt_v8"); return; }
-  const snap = {
-    user_id: STATE.user.user_id,
-    attempt_id: ACTIVE_TEST.attempt_id,
-    attempt_number: ACTIVE_TEST.attempt_number,
-    is_reattempt: ACTIVE_TEST.is_reattempt,
-    examId: ACTIVE_TEST.exam.id,
-    testObj: ACTIVE_TEST.testObj,
-    questions: ACTIVE_TEST.questions,
-    currIdx: ACTIVE_TEST.currIdx,
-    answers: ACTIVE_TEST.answers,
-    visited: ACTIVE_TEST.visited,
-    review: ACTIVE_TEST.review,
-    timeLeftSec: ACTIVE_TEST.timeLeftSec,
-    totalSec: ACTIVE_TEST.totalSec,
-    paused: ACTIVE_TEST.paused,
-    savedAt: Date.now()
-  };
-  safeSet("ep_active_cbt_v8", JSON.stringify(snap));
+  if (!ACTIVE_TEST || !STATE.user) return;
+  const snap = { user_id: STATE.user.user_id, attempt_id: ACTIVE_TEST.attempt_id,
+    attempt_number: ACTIVE_TEST.attempt_number, is_reattempt: ACTIVE_TEST.is_reattempt,
+    examId: ACTIVE_TEST.exam.id, testObj: ACTIVE_TEST.testObj, questions: ACTIVE_TEST.questions,
+    currIdx: ACTIVE_TEST.currIdx, answers: ACTIVE_TEST.answers, visited: ACTIVE_TEST.visited,
+    review: ACTIVE_TEST.review, timeLeftSec: ACTIVE_TEST.timeLeftSec, totalSec: ACTIVE_TEST.totalSec,
+    paused: !!ACTIVE_TEST.paused, savedAt: Date.now() };
+  const list = getPausedSnapshots().filter(x => x.attempt_id !== snap.attempt_id);
+  list.push(snap); saveTestSnapshots(list);
 }
 
-function restoreActiveTestIfSaved() {
+function restoreActiveTestIfSaved(testId = null) {
   if (!STATE.user) return false;
-  const raw = safeGet("ep_active_cbt_v8", "");
-  if (!raw) return false;
   try {
-    const snap = JSON.parse(raw);
+    const snap = getPausedSnapshot(testId);
+    if (!snap) return false;
     if (!snap || snap.user_id !== STATE.user.user_id || !Array.isArray(snap.questions) || !snap.questions.length) return false;
     const exam = EXAMS.find(e => e.id === snap.examId) || getCurrentExam();
     // Deduct wall-clock elapsed time while app was closed (if not paused)
@@ -2939,23 +2941,10 @@ function startTest(testObj, isReattempt = false, customQuestions = null) {
   try {
     if (!STATE.user) { showToast("⚠️ Pehle Log In karein"); return; }
     // If user clicks Start/Resume on the exact test currently paused in storage, resume it!
-    if (!isReattempt && !customQuestions) {
-      const savedRaw = safeGet("ep_active_cbt_v8", "");
-      if (savedRaw) {
-        try {
-          const snap = JSON.parse(savedRaw);
-          if (snap && snap.user_id === STATE.user.user_id && snap.testObj && snap.testObj.id === testObj.id) {
-            if (restoreActiveTestIfSaved()) return;
-          }
-        } catch (e) {}
-      }
+    if (!isReattempt && !customQuestions && getPausedSnapshot(testObj.id)) {
+      if (restoreActiveTestIfSaved(testObj.id)) return;
     }
-    const exam = getCurrentExam();
-    // Only ONE paused test can be stored: starting another one silently destroyed it. Ask first.
-    const otherPaused = getPausedSnapshot();
-    if (otherPaused && otherPaused.testObj.id !== testObj.id) {
-      if (!confirm(`Ek test abhi paused hai (${otherPaused.testObj.title}).\nNaya test shuru karne par wo paused test hat jayega. Continue?`)) return;
-    }
+    const exam = EXAMS.find(e => e.id === (testObj.examId || STATE.selectedExamId)) || getCurrentExam();
     let questions = customQuestions;
     if (!questions && isReattempt) { // reattempt = SAME questions as last time
       const prev = getTestAttempts(testObj.id).filter(a => Array.isArray(a.questions) && a.questions.length).pop();
@@ -3096,9 +3085,9 @@ function submitTestFinal() {
   const accuracy = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
   const elapsed = ACTIVE_TEST.totalSec - ACTIVE_TEST.timeLeftSec;
   const pctScore = maxScore > 0 ? (rawScore / maxScore) * 100 : 0;
-  const rec = { attempt_id: ACTIVE_TEST.attempt_id, user_id: STATE.user.user_id, test_id: testObj.id, test_title: testObj.title, exam_id: exam.id, exam_name: exam.name, attempt_number: ACTIVE_TEST.attempt_number, is_reattempt: ACTIVE_TEST.is_reattempt, score: rawScore, max_score: maxScore, correct, wrong, skipped, accuracy, elapsed_sec: elapsed, time_taken: `${Math.floor(elapsed/60)}m ${elapsed%60}s`, rank: Math.max(1, Math.round((100 - Math.max(0, pctScore)) * 42) + 1), percentile: Math.min(99.9, Math.max(12.5, Number((pctScore * 0.98 + 1.5).toFixed(1)))), passed: (testObj.type === "full_mock" || testObj.type === "pyq_real") ? rawScore >= exam.cutoff * (maxScore / (exam.totalQ * exam.posMarks)) : pctScore >= 60, date: new Date().toLocaleString("en-IN"), chapterStats, questions, answers };
+  const rec = { attempt_id: ACTIVE_TEST.attempt_id, user_id: STATE.user.user_id, test_id: testObj.id, test_title: testObj.title, exam_id: exam.id, exam_name: exam.name, attempt_number: ACTIVE_TEST.attempt_number, is_reattempt: ACTIVE_TEST.is_reattempt, score: rawScore, max_score: maxScore, correct, wrong, skipped, accuracy, elapsed_sec: elapsed, time_taken: `${Math.floor(elapsed/60)}m ${elapsed%60}s`, passed: (testObj.type === "full_mock" || testObj.type === "pyq_real") ? rawScore >= exam.cutoff * (maxScore / (exam.totalQ * exam.posMarks)) : pctScore >= 60, date: new Date().toLocaleString("en-IN"), chapterStats, questions, answers };
   STATE.attempts.push(rec); saveState(); syncAttemptToSupabase(rec);
-  safeRemove("ep_active_cbt_v8"); ACTIVE_TEST = null; document.getElementById("cbtOverlay").classList.add("hidden"); renderMainContent(); openResultModal(rec.attempt_id);
+  removeTestSnapshot(ACTIVE_TEST.attempt_id); ACTIVE_TEST = null; document.getElementById("cbtOverlay").classList.add("hidden"); renderMainContent(); openResultModal(rec.attempt_id);
 }
 
 function openResultModal(attemptId) {
@@ -3106,7 +3095,7 @@ function openResultModal(attemptId) {
   const weak = Object.entries(a.chapterStats || {}).filter(([_, st]) => st.wrong > 0 || st.correct === 0).map(([ch]) => ch);
   const wrongQs = (a.questions || []).filter((q, i) => a.answers[i] !== undefined && a.answers[i] !== q.correctIndex);
   openModal(`<h3 style="margin-bottom:8px;">🏆 Result — Attempt #${a.attempt_number}</h3><div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${a.test_title} • ${a.date}</div>
-    <div class="score-grid"><div class="stat-box"><div class="stat-val" style="color:var(--primary-dark);">${a.score} / ${a.max_score}</div><div class="stat-lbl">Score</div></div><div class="stat-box"><div class="stat-val" style="color:var(--accent);">${a.accuracy}%</div><div class="stat-lbl">Accuracy</div></div><div class="stat-box"><div class="stat-val">#${a.rank}</div><div class="stat-lbl">Est. Rank (${a.percentile}%ile)</div></div><div class="stat-box"><div class="stat-val">${a.time_taken}</div><div class="stat-lbl">Time Taken</div></div></div>
+    <div class="score-grid"><div class="stat-box"><div class="stat-val" style="color:var(--primary-dark);">${a.score} / ${a.max_score}</div><div class="stat-lbl">Score</div></div><div class="stat-box"><div class="stat-val" style="color:var(--accent);">${a.accuracy}%</div><div class="stat-lbl">Accuracy</div></div><div class="stat-box"><div class="stat-val">${a.time_taken}</div><div class="stat-lbl">Time Taken</div></div></div>
     <div style="background:#fef2f2;border:1px solid #fecaca;padding:9px;border-radius:10px;font-size:12px;margin-bottom:11px;"><b>🎯 Weak Topics:</b> ${weak.length ? weak.join(", ") : "None!"}</div>
     ${a.questions ? `<button class="btn btn-primary" onclick="openSolutionsView('${a.attempt_id}', 'all')">📖 View Solutions (Hindi + English)</button>` : `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">ℹ️ Is purani attempt ke solutions phone ki storage bachane ke liye hata diye gaye hain.</div>`}
     ${wrongQs.length > 0 ? `<button class="btn btn-outline" style="margin-top:8px;" onclick="reattemptWrong('${a.attempt_id}')">🔁 Re-attempt Wrong (${wrongQs.length})</button>` : ''}
