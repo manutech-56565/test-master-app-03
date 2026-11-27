@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="100% FREE Online CBT Mock Test Platform for RRB, SSC & UPSSSC Exams (2026 Pattern)">
-<title>ExamPrep Online FREE v9 — 30 Unique DI Graphs & Back/Pause Controls</title>
+<title>ExamPrep Online FREE v10 — Pause & Back + Previous Question Fixed</title>
 <style>
   :root {
     --primary: #0ea5e9;
@@ -292,7 +292,7 @@
     </div>
     <div class="cbt-timer" id="cbtTimer">00:00</div>
     <button class="lang-btn" onclick="toggleLang()">EN/हिं</button>
-    <button class="icon-btn" onclick="pauseTest()" title="Pause">⏸</button>
+    <button class="lang-btn" style="background:#f59e0b;border-color:#fbbf24;color:#fff;" onclick="pauseAndBackToHome()" title="Pause & Back to Tests">⏸ Back</button>
     <button class="icon-btn" onclick="openPalette()" title="Palette">▦</button>
   </div>
   <div id="cbtSections" class="cbt-sections"></div>
@@ -302,8 +302,7 @@
   </div>
   <div id="cbtBody" class="cbt-body"></div>
   <div class="cbt-footer">
-    <button id="cbtPrevBtn" class="btn btn-outline btn-sm" onclick="prevQuestion()">← Back</button>
-    <button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="pauseTest()">⏸ Pause</button>
+    <button id="cbtPrevBtn" class="btn btn-outline btn-sm" onclick="prevQuestion()">← Previous</button>
     <button class="btn btn-outline btn-sm" onclick="clearCurrentAnswer()">Clear</button>
     <button class="btn btn-sm" style="background:var(--purple);color:#fff;" onclick="markForReviewNext()">Review & Next</button>
     <button class="btn btn-primary btn-sm" onclick="saveAndNext()">Save & Next →</button>
@@ -2260,16 +2259,19 @@ function generateQuestionMaster(exam, sub, chap, slotIdx, qNum, seed, sourceTag,
     res = chGeneralRouter(sub.name, chap, v, seed);
   }
 
+  if (!res || !Array.isArray(res.oE)) {
+    res = { en: `Practice Question (${chap})`, hi: `अभ्यास प्रश्न (${chap})`, oE: ["Option A","Option B","Option C","Option D"], oH: ["विकल्प A","विकल्प B","विकल्प C","विकल्प D"], ans: 0, sE: "Step 1: Apply standard concept.", sH: "चरण 1: मानक नियम लागू करें।", trE: "Check options carefully.", trH: "विकल्प ध्यान से जांचें।" };
+  }
   return {
     id: `${exam.id}_${testId}_q${qNum}`, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name,
     archetype: res.arch || `${sub.id}::${chap}::v${v % 6}`,
     isEnglishOnly: !!res.isEnglishOnly,
     difficulty: (slotIdx % 10) < 4 ? "Moderate" : "Hard", source: sourceTag,
     passageEn: res.passageEn || "", passageHi: res.isEnglishOnly ? (res.passageEn || "") : (res.passageHi || ""),
-    en: res.en, hi: res.isEnglishOnly ? res.en : res.hi,
-    optionsEn: res.oE, optionsHi: res.isEnglishOnly ? res.oE : res.oH,
-    correctIndex: res.ans,
-    solEn: res.sE, solHi: res.sH, trickEn: res.trE, trickHi: res.trH
+    en: res.en || "", hi: res.isEnglishOnly ? (res.en || "") : (res.hi || res.en || ""),
+    optionsEn: res.oE, optionsHi: res.isEnglishOnly ? res.oE : (res.oH || res.oE),
+    correctIndex: typeof res.ans === "number" ? res.ans : 0,
+    solEn: res.sE || "", solHi: res.sH || res.sE || "", trickEn: res.trE || "", trickHi: res.trH || res.trE || ""
   };
 }
 
@@ -2657,10 +2659,23 @@ function switchTab(tab) { STATE.activeTab = tab; document.querySelectorAll(".tab
 function getCurrentExam() { return EXAMS.find(e => e.id === STATE.selectedExamId) || EXAMS[0]; }
 function getTestAttempts(testId) { return STATE.attempts.filter(a => a.test_id === testId && a.user_id === STATE.user.user_id); }
 
+function getPausedSnapshot() {
+  if (!STATE.user) return null;
+  try {
+    const raw = safeGet("ep_active_cbt_v8", "");
+    if (!raw) return null;
+    const snap = JSON.parse(raw);
+    return (snap && snap.user_id === STATE.user.user_id && snap.testObj) ? snap : null;
+  } catch (e) { return null; }
+}
 function renderTestCard(exam, t) {
   TEST_REGISTRY[t.id] = t;
+  const pausedSnap = getPausedSnapshot();
+  const isPausedThis = pausedSnap && pausedSnap.testObj.id === t.id;
   const atts = getTestAttempts(t.id), attempted = atts.length > 0;
-  let statsHtml = "", actionHtml = `<button class="btn btn-primary btn-sm" onclick="startTestById('${t.id}', false)">▶ Start Test</button>`;
+  let statsHtml = "", actionHtml = isPausedThis
+    ? `<button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="restoreActiveTestIfSaved()">▶ Resume Paused (Q.${(pausedSnap.currIdx||0)+1})</button>`
+    : `<button class="btn btn-primary btn-sm" onclick="startTestById('${t.id}', false)">▶ Start Test</button>`;
   if (attempted) {
     const last = atts[atts.length - 1], best = Math.max(...atts.map(a => a.score));
     statsHtml = `<div class="tc-stats"><span>✅ Attempted</span><span>Last: <b>${last.score}/${last.max_score}</b></span><span>Best: <b>${best}/${last.max_score}</b></span><span>Attempts: <b>${atts.length}</b></span><span>Date: ${last.date.split(",")[0]}</span></div>`;
@@ -2689,7 +2704,8 @@ function renderMainContent() {
   const avgAcc = userAtts.length ? Math.round(userAtts.reduce((s,a)=>s+a.accuracy,0)/userAtts.length) : 0;
   const totalChapters = exam.subjects.reduce((a,s)=>a+s.chapters.length, 0);
 
-  let html = `
+  const pausedBannerSnap = getPausedSnapshot();
+  let html = `${pausedBannerSnap ? `<div class="card" style="background:#fffbeb;border:1.5px solid #f59e0b;display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><div style="font-weight:800;font-size:13px;color:#92400e;">⏸ Paused Test Available</div><div style="font-size:11.5px;color:#78350f;">${pausedBannerSnap.testObj.title} • Q.${(pausedBannerSnap.currIdx||0)+1}/${pausedBannerSnap.questions.length}</div></div><button class="btn btn-sm" style="background:#d97706;color:#fff;" onclick="restoreActiveTestIfSaved()">▶ Resume</button></div>` : ''}
     <div class="quick-stats">
       <div class="qstat"><div class="qstat-v">${userAtts.length}</div><div class="qstat-l">Tests Taken</div></div>
       <div class="qstat"><div class="qstat-v" style="color:var(--accent);">${avgAcc}%</div><div class="qstat-l">Avg Accuracy</div></div>
@@ -2741,7 +2757,30 @@ function renderMyAttemptsTab(el) {
   el.innerHTML = html;
 }
 
-function startTestById(testId, isReattempt) { const t = TEST_REGISTRY[testId]; if (!t) { renderMainContent(); return; } startTest(t, isReattempt); }
+function resolveTestObjById(testId) {
+  if (TEST_REGISTRY[testId]) return TEST_REGISTRY[testId];
+  const exam = getCurrentExam();
+  if (testId.includes("_full_")) {
+    const num = extractTestNum(testId);
+    return { id: testId, type: "full_mock", title: `${exam.name} — Full Mock Test #${num}`, qCount: exam.totalQ, durationMin: exam.durationMin };
+  }
+  if (testId.includes("_sec_")) {
+    const num = extractTestNum(testId);
+    const sub = exam.subjects.find(s => testId.includes(s.id)) || exam.subjects[0];
+    return { id: testId, type: "sectional", subjectId: sub.id, title: `${sub.name} — Sectional Test #${num}`, qCount: sub.qCount, durationMin: sub.sectionalMin || Math.max(15, Math.round(sub.qCount * 0.9)) };
+  }
+  if (testId.includes("_chap_")) {
+    const num = extractTestNum(testId);
+    const sub = exam.subjects.find(s => testId.includes(s.id)) || exam.subjects[0];
+    return { id: testId, type: "chapter", subjectId: sub.id, chapterName: sub.chapters[0], title: `${sub.chapters[0]} — Chapter Test #${num}`, qCount: 10, durationMin: 12 };
+  }
+  return null;
+}
+function startTestById(testId, isReattempt) {
+  const t = resolveTestObjById(testId);
+  if (!t) { showToast("⚠️ Test config reload ho rahi hai, dobara tap karein."); renderMainContent(); return; }
+  startTest(t, isReattempt);
+}
 function persistActiveTestSnapshot() {
   if (!ACTIVE_TEST || !STATE.user) { safeRemove("ep_active_cbt_v8"); return; }
   const snap = {
@@ -2804,8 +2843,24 @@ function restoreActiveTestIfSaved() {
 
 function startTest(testObj, isReattempt = false, customQuestions = null) {
   try {
+    if (!STATE.user) { showToast("⚠️ Pehle Log In karein"); return; }
+    // If user clicks Start/Resume on the exact test currently paused in storage, resume it!
+    if (!isReattempt && !customQuestions) {
+      const savedRaw = safeGet("ep_active_cbt_v8", "");
+      if (savedRaw) {
+        try {
+          const snap = JSON.parse(savedRaw);
+          if (snap && snap.user_id === STATE.user.user_id && snap.testObj && snap.testObj.id === testObj.id) {
+            if (restoreActiveTestIfSaved()) return;
+          }
+        } catch (e) {}
+      }
+    }
     const exam = getCurrentExam();
     let questions = customQuestions || buildQuestionsForTest(exam, testObj);
+    if (!Array.isArray(questions) || !questions.length) {
+      throw new Error("Questions could not be generated for this test.");
+    }
     if (isReattempt) {
       questions = questions.map(q => {
         const order = [0,1,2,3].sort(() => Math.random() - 0.5);
@@ -2813,7 +2868,7 @@ function startTest(testObj, isReattempt = false, customQuestions = null) {
       });
     }
     const prevAttempts = getTestAttempts(testObj.id).length;
-    ACTIVE_TEST = { attempt_id: "att_" + Date.now(), attempt_number: prevAttempts + 1, is_reattempt: isReattempt, exam, testObj, questions, currIdx: 0, answers: {}, visited: { 0: true }, review: {}, timeLeftSec: testObj.durationMin * 60, totalSec: testObj.durationMin * 60, paused: false, timerHandle: null };
+    ACTIVE_TEST = { attempt_id: "att_" + Date.now(), attempt_number: prevAttempts + 1, is_reattempt: isReattempt, exam, testObj, questions, currIdx: 0, answers: {}, visited: { 0: true }, review: {}, timeLeftSec: (testObj.durationMin || 30) * 60, totalSec: (testObj.durationMin || 30) * 60, paused: false, timerHandle: null };
     persistActiveTestSnapshot();
     document.getElementById("cbtTestTitle").textContent = testObj.title;
     document.getElementById("cbtTestSub").textContent = `${exam.name} • Attempt #${ACTIVE_TEST.attempt_number}`;
@@ -2821,14 +2876,17 @@ function startTest(testObj, isReattempt = false, customQuestions = null) {
     document.getElementById("cbtOverlay").classList.remove("hidden");
     renderCurrentQuestion();
     startCbtTimer();
-  } catch (err) { showToast("❌ Error: " + err.message); }
+  } catch (err) {
+    console.error(err);
+    showToast("❌ Error opening test: " + (err && err.message ? err.message : err));
+  }
 }
 
 function startCbtTimer() {
   clearInterval(ACTIVE_TEST.timerHandle);
   const update = () => { const m = Math.floor(ACTIVE_TEST.timeLeftSec/60), s = ACTIVE_TEST.timeLeftSec%60; document.getElementById("cbtTimer").textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
   update();
-  ACTIVE_TEST.timerHandle = setInterval(() => { if (ACTIVE_TEST.paused) return; ACTIVE_TEST.timeLeftSec--; update(); persistActiveTestSnapshot(); if (ACTIVE_TEST.timeLeftSec <= 0) { clearInterval(ACTIVE_TEST.timerHandle); submitTestFinal(); } }, 1000);
+  ACTIVE_TEST.timerHandle = setInterval(() => { if (!ACTIVE_TEST || ACTIVE_TEST.paused) return; ACTIVE_TEST.timeLeftSec--; update(); if (ACTIVE_TEST.timeLeftSec % 10 === 0) persistActiveTestSnapshot(); if (ACTIVE_TEST.timeLeftSec <= 0) { clearInterval(ACTIVE_TEST.timerHandle); submitTestFinal(); } }, 1000);
 }
 function renderCbtSections() {
   const uniqueSubs = [...new Set(ACTIVE_TEST.questions.map(q => q.subjectName))];
@@ -2836,7 +2894,11 @@ function renderCbtSections() {
   document.getElementById("cbtSections").innerHTML = uniqueSubs.map(sn => `<button class="sec-pill ${sn === currSub ? 'active' : ''}" onclick="jumpToQ(${ACTIVE_TEST.questions.findIndex(q=>q.subjectName===sn)})">${sn}</button>`).join("");
 }
 function renderCurrentQuestion() {
+  if (!ACTIVE_TEST || !ACTIVE_TEST.questions || !ACTIVE_TEST.questions.length) return;
+  if (ACTIVE_TEST.currIdx < 0) ACTIVE_TEST.currIdx = 0;
+  if (ACTIVE_TEST.currIdx >= ACTIVE_TEST.questions.length) ACTIVE_TEST.currIdx = ACTIVE_TEST.questions.length - 1;
   const idx = ACTIVE_TEST.currIdx, q = ACTIVE_TEST.questions[idx];
+  if (!q) return;
   ACTIVE_TEST.visited[idx] = true;
   document.getElementById("cbtQNum").textContent = `Question ${idx + 1} of ${ACTIVE_TEST.questions.length}`;
   const prevBtn = document.getElementById("cbtPrevBtn");
@@ -2859,7 +2921,28 @@ function prevQuestion() { if (ACTIVE_TEST.currIdx > 0) { ACTIVE_TEST.currIdx--; 
 function saveAndNext() { if (ACTIVE_TEST.currIdx < ACTIVE_TEST.questions.length - 1) { ACTIVE_TEST.currIdx++; persistActiveTestSnapshot(); renderCurrentQuestion(); } else confirmSubmitTest(); }
 function markForReviewNext() { ACTIVE_TEST.review[ACTIVE_TEST.currIdx] = true; saveAndNext(); }
 function jumpToQ(i) { ACTIVE_TEST.currIdx = i; persistActiveTestSnapshot(); closeModal(); renderCurrentQuestion(); }
-function pauseTest() { ACTIVE_TEST.paused = true; persistActiveTestSnapshot(); openModal(`<h3 style="margin-bottom:8px;">⏸ Test Paused</h3><p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Solutions unlock only after Final Submit.</p><button class="btn btn-primary" onclick="ACTIVE_TEST.paused=false;closeModal();">▶ Resume Test</button><button class="btn btn-danger" style="margin-top:8px;" onclick="submitTestFinal()">Finish & Submit</button>`); }
+function pauseAndBackToHome() {
+  if (!ACTIVE_TEST) return;
+  ACTIVE_TEST.paused = true;
+  persistActiveTestSnapshot();
+  openModal(`<h3 style="margin-bottom:8px;">⏸ Test Paused</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Aapka timer ruk gaya hai aur sabhi answers safe hain. Aap test list par wapas ja sakte hain ya wahin se resume kar sakte hain.</p>
+    <button class="btn btn-primary" onclick="ACTIVE_TEST.paused=false;persistActiveTestSnapshot();closeModal();">▶ Resume Test Now</button>
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="exitPausedTestToHome()">🏠 Pause & Back to Tests</button>
+    <button class="btn btn-danger" style="margin-top:8px;" onclick="submitTestFinal()">✅ Finish & Submit</button>`);
+}
+function pauseTest() { pauseAndBackToHome(); }
+function exitPausedTestToHome() {
+  if (!ACTIVE_TEST) { closeModal(); return; }
+  ACTIVE_TEST.paused = true;
+  clearInterval(ACTIVE_TEST.timerHandle);
+  persistActiveTestSnapshot();
+  ACTIVE_TEST = null;
+  closeModal();
+  document.getElementById("cbtOverlay").classList.add("hidden");
+  renderMainContent();
+  showToast("⏸ Test paused & saved! Kabhi bhi Resume karein.");
+}
 function openPalette() {
   const qs = ACTIVE_TEST.questions;
   const dots = qs.map((_, i) => {
