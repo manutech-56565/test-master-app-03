@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="100% FREE Online CBT Mock Test Platform for RRB, SSC & UPSSSC Exams (2026 Pattern)">
-<title>ExamPrep Online FREE v8 — Station Master Exact Order & Resume Lock</title>
+<title>ExamPrep Online FREE v9 — 30 Unique DI Graphs & Back/Pause Controls</title>
 <style>
   :root {
     --primary: #0ea5e9;
@@ -302,7 +302,8 @@
   </div>
   <div id="cbtBody" class="cbt-body"></div>
   <div class="cbt-footer">
-    <button id="cbtPrevBtn" class="btn btn-outline btn-sm" onclick="prevQuestion()">← Previous</button>
+    <button id="cbtPrevBtn" class="btn btn-outline btn-sm" onclick="prevQuestion()">← Back</button>
+    <button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="pauseTest()">⏸ Pause</button>
     <button class="btn btn-outline btn-sm" onclick="clearCurrentAnswer()">Clear</button>
     <button class="btn btn-sm" style="background:var(--purple);color:#fff;" onclick="markForReviewNext()">Review & Next</button>
     <button class="btn btn-primary btn-sm" onclick="saveAndNext()">Save & Next →</button>
@@ -522,6 +523,28 @@ function renderAdvancedDI(spec) {
       <text x="130" y="186" font-size="10.5" font-weight="700" fill="#2563eb">■ ${spec.s1Name}</text>
       <text x="260" y="186" font-size="10.5" font-weight="700" fill="#d97706">■ ${spec.s2Name}</text></svg>`;
   }
+  if (spec.type === "grouped_bar_3") {
+    const maxV = Math.max(...spec.s1, ...spec.s2, ...spec.s3) * 1.18;
+    let bars = "";
+    spec.labels.forEach((lb, i) => {
+      const x = 46 + i * 73;
+      const h1 = (spec.s1[i]/maxV)*114, h2 = (spec.s2[i]/maxV)*114, h3 = (spec.s3[i]/maxV)*114;
+      bars += `<rect x="${x}" y="${(152-h1).toFixed(1)}" width="17" height="${h1.toFixed(1)}" rx="2" fill="#0284c7"/>
+               <text x="${x+8.5}" y="${(149-h1).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0369a1">${spec.s1[i]}</text>
+               <rect x="${x+18}" y="${(152-h2).toFixed(1)}" width="17" height="${h2.toFixed(1)}" rx="2" fill="#10b981"/>
+               <text x="${x+26.5}" y="${(149-h2).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#047857">${spec.s2[i]}</text>
+               <rect x="${x+36}" y="${(152-h3).toFixed(1)}" width="17" height="${h3.toFixed(1)}" rx="2" fill="#f97316"/>
+               <text x="${x+44.5}" y="${(149-h3).toFixed(1)}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#c2410c">${spec.s3[i]}</text>
+               <text x="${x+26.5}" y="168" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">${lb}</text>`;
+    });
+    return `<svg viewBox="0 0 420 194" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="194" rx="10" fill="#fff"/>
+      <text x="210" y="18" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1e3a8a">${spec.title}</text>
+      <line x1="38" y1="26" x2="38" y2="152" stroke="#64748b" stroke-width="1.5"/><line x1="38" y1="152" x2="408" y2="152" stroke="#64748b" stroke-width="1.5"/>
+      ${bars}
+      <text x="72" y="186" font-size="10" font-weight="700" fill="#0284c7">■ ${spec.s1Name}</text>
+      <text x="188" y="186" font-size="10" font-weight="700" fill="#10b981">■ ${spec.s2Name}</text>
+      <text x="305" y="186" font-size="10" font-weight="700" fill="#f97316">■ ${spec.s3Name}</text></svg>`;
+  }
   if (spec.type === "stacked_bar") {
     const totals = spec.s1.map((v,i)=>v+spec.s2[i]);
     const maxV = Math.max(...totals) * 1.18;
@@ -564,23 +587,31 @@ function renderAdvancedDI(spec) {
       <text x="95" y="186" font-size="10" font-weight="700" fill="#0284c7">■ ${spec.barName}</text>
       <text x="245" y="186" font-size="10" font-weight="700" fill="#dc2626">● ${spec.lineName}</text></svg>`;
   }
-  if (spec.type === "pie") {
+  if (spec.type === "pie" || spec.type === "donut_pie") {
+    const isDonut = spec.type === "donut_pie";
     const colors = ["#2563eb","#059669","#d97706","#7c3aed","#dc2626"];
     let ang = 0, paths = "", legend = "";
     spec.pcts.forEach((p, i) => {
       const slice = (p/100)*2*Math.PI;
-      const x1 = 112 + 65*Math.cos(ang), y1 = 104 + 65*Math.sin(ang);
-      const x2 = 112 + 65*Math.cos(ang+slice), y2 = 104 + 65*Math.sin(ang+slice);
-      paths += `<path d="M112,104 L${x1.toFixed(1)},${y1.toFixed(1)} A65,65 0 ${slice>Math.PI?1:0},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i%5]}" stroke="#fff" stroke-width="2"/>`;
+      const x1 = 112 + 64*Math.cos(ang), y1 = 104 + 64*Math.sin(ang);
+      const x2 = 112 + 64*Math.cos(ang+slice), y2 = 104 + 64*Math.sin(ang+slice);
+      if (!isDonut) {
+        paths += `<path d="M112,104 L${x1.toFixed(1)},${y1.toFixed(1)} A64,64 0 ${slice>Math.PI?1:0},1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${colors[i%5]}" stroke="#fff" stroke-width="2"/>`;
+      } else {
+        const ix1 = 112 + 32*Math.cos(ang), iy1 = 104 + 32*Math.sin(ang);
+        const ix2 = 112 + 32*Math.cos(ang+slice), iy2 = 104 + 32*Math.sin(ang+slice);
+        paths += `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A64,64 0 ${slice>Math.PI?1:0},1 ${x2.toFixed(1)},${y2.toFixed(1)} L${ix2.toFixed(1)},${iy2.toFixed(1)} A32,32 0 ${slice>Math.PI?1:0},0 ${ix1.toFixed(1)},${iy1.toFixed(1)} Z" fill="${colors[i%5]}" stroke="#fff" stroke-width="2"/>`;
+      }
       legend += `<rect x="205" y="${42+i*25}" width="12" height="12" rx="3" fill="${colors[i%5]}"/><text x="223" y="${52+i*25}" font-size="11" font-weight="700" fill="#1e293b">${spec.labels[i]}: ${p}%</text>`;
       ang += slice;
     });
     return `<svg viewBox="0 0 420 194" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="194" rx="10" fill="#fff"/>
       <text x="210" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">${spec.title}</text>
-      ${paths}${legend}
+      ${paths}${isDonut?`<text x="112" y="108" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">100%</text>`:''}${legend}
       <text x="210" y="186" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f172a">Total Pool = ${spec.totalVal} ${spec.unit}</text></svg>`;
   }
-  if (spec.type === "multi_line") {
+  if (spec.type === "multi_line" || spec.type === "area_line") {
+    const isArea = spec.type === "area_line";
     const maxV = Math.max(...spec.s1, ...spec.s2) * 1.15;
     let p1=[], p2=[], dots="", xlbls="";
     spec.labels.forEach((lb, i) => {
@@ -590,10 +621,11 @@ function renderAdvancedDI(spec) {
       dots += `<circle cx="${x}" cy="${y2.toFixed(1)}" r="4.5" fill="#059669"/><text x="${x}" y="${(y2+13).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="800" fill="#059669">${spec.s2[i]}</text>`;
       xlbls += `<text x="${x}" y="170" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">${lb}</text>`;
     });
+    const areaPoly = isArea ? `<polygon fill="#7c3aed" fill-opacity="0.14" points="55,152 ${p1.join(' ')} ${55+4*78},152"/>` : "";
     return `<svg viewBox="0 0 420 194" xmlns="http://www.w3.org/2000/svg"><rect width="420" height="194" rx="10" fill="#fff"/>
       <text x="210" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#1e3a8a">${spec.title}</text>
       <line x1="40" y1="26" x2="40" y2="152" stroke="#64748b" stroke-width="1.5"/><line x1="40" y1="152" x2="405" y2="152" stroke="#64748b" stroke-width="1.5"/>
-      <polyline fill="none" stroke="#7c3aed" stroke-width="2.8" points="${p1.join(' ')}"/><polyline fill="none" stroke="#059669" stroke-width="2.8" points="${p2.join(' ')}"/>${dots}${xlbls}
+      ${areaPoly}<polyline fill="none" stroke="#7c3aed" stroke-width="2.8" points="${p1.join(' ')}"/><polyline fill="none" stroke="#059669" stroke-width="2.8" points="${p2.join(' ')}"/>${dots}${xlbls}
       <text x="110" y="188" font-size="10.5" font-weight="700" fill="#7c3aed">● ${spec.s1Name}</text>
       <text x="250" y="188" font-size="10.5" font-weight="700" fill="#059669">● ${spec.s2Name}</text></svg>`;
   }
@@ -658,11 +690,15 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
   const testNum = extractTestNum(testId);
   const c = chap.toLowerCase();
   const qid = `${exam.id}_${testId}_q${qNum}`;
+  const isStationMaster = exam.id === "station_master";
+  const isChapterTest = String(testId).includes("_chap_");
+  const isSectionalTest = String(testId).includes("_sec_");
 
   // Data Sufficiency (Multiple Hard DS Variants rotating by testNum + qNum)
   if (c.includes("sufficiency")) {
     const dsBank = [
       {
+        arch: "ds_train_length_speed",
         en: `What is the exact length of Superfast Train X?\nStatement I: Train X crosses a 320 m platform in 26 seconds.\nStatement II: Train X crosses a man walking in the opposite direction at 6 km/h in 9 seconds.`,
         hi: `सुपरफास्ट ट्रेन X की सटीक लंबाई क्या है?\nकथन I: ट्रेन X, 320 मी प्लेटफॉर्म को 26 सेकंड में पार करती है।\nकथन II: ट्रेन X विपरीत दिशा में 6 किमी/घंटा से चल रहे व्यक्ति को 9 सेकंड में पार करती है।`,
         oE: ["Statement I alone is sufficient","Statement II alone is sufficient","Both Statements I and II together are necessary","Neither I nor II is sufficient"],
@@ -670,6 +706,7 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
         ans: 2, sE: `Two unknowns (Length L & Speed S) require both independent equations (L+320=26S and L=9(S+5/3)). Hence both I & II are necessary.`, sH: `दो अज्ञात (लंबाई व चाल) निकालने के लिए दोनों स्वतंत्र समीकरण आवश्यक हैं।`
       },
       {
+        arch: "ds_ci_si_diff",
         en: `What is the compound interest earned on sum P after 2 years?\nStatement I: The simple interest on sum P for 3 years at R% p.a. is ₹1,800.\nStatement II: The difference between CI and SI on sum P for 2 years at R% p.a. is ₹72.`,
         hi: `राशि P पर 2 वर्षों का चक्रवृद्धि ब्याज क्या होगा?\nकथन I: राशि P पर R% वार्षिक दर से 3 वर्षों का साधारण ब्याज ₹1,800 है।\nकथन II: राशि P पर R% वार्षिक दर से 2 वर्षों के CI और SI का अंतर ₹72 है।`,
         oE: ["Only I is sufficient","Only II is sufficient","Both I and II together are necessary","Either I alone or II alone is sufficient"],
@@ -677,6 +714,7 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
         ans: 2, sE: `From I: 1-year SI = ₹600 ⇒ 2-year SI = ₹1,200. From II: CI - SI = ₹72 ⇒ CI = 1200 + 72 = ₹1,272. Both are required.`, sH: `कथन I से 2 वर्ष का SI = ₹1,200। कथन II से अंतर = ₹72 ⇒ CI = ₹1,272। दोनों आवश्यक हैं।`
       },
       {
+        arch: "ds_partnership_share",
         en: `In a partnership between A, B, and C, what is B's share in the annual profit of ₹96,000?\nStatement I: A invested twice as much as B, and B invested 50% more than C.\nStatement II: All three invested their capitals for the full 12 months.`,
         hi: `A, B और C की साझेदारी में ₹96,000 के वार्षिक लाभ में B का हिस्सा क्या है?\nकथन I: A ने B से दोगुना निवेश किया और B ने C से 50% अधिक निवेश किया।\nकथन II: तीनों ने पूरे 12 महीनों के लिए पूंजी लगाई।`,
         oE: ["Only I is sufficient","Only II is sufficient","Both I and II together are necessary","Even I and II together are not sufficient"],
@@ -685,36 +723,55 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
       }
     ];
     const pick = dsBank[(testNum + qNum) % dsBank.length];
-    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag, en: pick.en, hi: pick.hi, optionsEn: pick.oE, optionsHi: pick.oH, correctIndex: pick.ans, solEn: pick.sE, solHi: pick.sH, trickEn: `Check whether the number of independent equations matches the number of unknowns.`, trickHi: `जांचें कि अज्ञात राशियों के बराबर स्वतंत्र समीकरण उपलब्ध हैं या नहीं।` };
+    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: pick.arch, difficulty: "Hard", source: sourceTag, en: pick.en, hi: pick.hi, optionsEn: pick.oE, optionsHi: pick.oH, correctIndex: pick.ans, solEn: pick.sE, solHi: pick.sH, trickEn: `Check whether the number of independent equations matches the number of unknowns.`, trickHi: `जांचें कि अज्ञात राशियों के बराबर स्वतंत्र समीकरण उपलब्ध हैं या नहीं।` };
   }
 
-  // Determine DI Set (every 5Q = 1 distinct graph set)
-  const setIdx = Math.floor((qNum - 1) / 5);
+  // Unique per-question chart slot:
+  // - For Station Master Full Test & Chapter Test: EVERY qNum (1..30 or 1..10) gets its OWN chart & theme!
+  // - For Station Master Sectional Test (#1..#30): shifts by testNum * 31 + qNum so every Sectional test has distinct DI type & distinct chart!
+  const chartSlot = isStationMaster
+    ? (isSectionalTest ? (testNum * 31 + (qNum - 1)) : (testNum * 37 + (qNum - 1)))
+    : (Math.floor((qNum - 1) / 5) + testNum * 7);
   const subQ = (qNum - 1) % 5;
-  // Combine testNum + setIdx so Test #1..#20 ALWAYS get different themes, different graph types, and different question types!
-  const setSeed = hashStr(`${exam.id}::T${testNum}::S${setIdx}::${chap}`);
-  const theme = DI_THEMES[(testNum * 3 + setIdx * 5) % DI_THEMES.length];
 
-  // Choose graph type strictly matched to chapter OR uniquely rotated per testNum + setIdx
-  const allTypes = ["mixed_bar_line", "stacked_bar", "double_bar", "missing_table", "pie", "multi_line", "caselet", "scatter", "venn"];
+  const setSeed = hashStr(`${exam.id}::${testId}::T${testNum}::Q${qNum}::${chap}`);
+  const theme = DI_THEMES[(testNum * 5 + qNum * 3 + chartSlot) % DI_THEMES.length];
+
+  // 11 distinct visual chart/table types (plus Caselet)
+  const allTypes = [
+    "mixed_bar_line", "stacked_bar", "grouped_bar_3", "pie", "donut_pie",
+    "multi_line", "area_line", "missing_table", "scatter", "venn", "double_bar", "caselet"
+  ];
+
   let gType;
-  if (c.includes("table")) gType = "missing_table";
-  else if (c.includes("pie")) gType = "pie";
-  else if (c.includes("bar")) gType = (testNum + setIdx) % 3 === 0 ? "mixed_bar_line" : ((testNum + setIdx) % 3 === 1 ? "stacked_bar" : "double_bar");
-  else if (c.includes("line") || c.includes("graph interpretation")) gType = "multi_line";
-  else if (c.includes("scatter")) gType = "scatter";
-  else if (c.includes("venn")) gType = "venn";
-  else if (c.includes("text-based") || c.includes("arrangement")) gType = "caselet";
-  else gType = allTypes[(testNum * 2 + setIdx) % allTypes.length];
+  if (c.includes("table")) {
+    gType = "missing_table";
+  } else if (c.includes("pie")) {
+    gType = (chartSlot % 2 === 0) ? "pie" : "donut_pie";
+  } else if (c.includes("bar")) {
+    const barSet = ["mixed_bar_line", "stacked_bar", "grouped_bar_3", "double_bar"];
+    gType = barSet[(testNum + qNum) % barSet.length];
+  } else if (c.includes("line") || c.includes("graph interpretation")) {
+    gType = (chartSlot % 2 === 0) ? "multi_line" : "area_line";
+  } else if (c.includes("scatter")) {
+    gType = "scatter";
+  } else if (c.includes("venn")) {
+    gType = "venn";
+  } else if (c.includes("text-based") || c.includes("arrangement")) {
+    gType = "caselet";
+  } else {
+    // Rotate through all 11 visual chart types cleanly across questions & sectional tests
+    gType = allTypes[(testNum * 3 + qNum) % allTypes.length];
+  }
 
-  // Pick a unique question-archetype rotation for this (testNum, setIdx, subQ)
-  const qMode = (subQ + testNum + setIdx * 2) % 5;
+  const qMode = (subQ + testNum + qNum) % 5;
+  const chartTag = `${gType.toUpperCase()} • ${theme.labels[0]}-${theme.labels[4]} • Q${qNum}`;
 
-  // --- TYPE 1: MIXED BAR + LINE (Revenue Bar + Profit % Line -> Hard Cost/Profit Calculation) ---
+  // --- TYPE 1: MIXED BAR + LINE ---
   if (gType === "mixed_bar_line") {
-    const bars = [0,1,2,3,4].map(i => 120 + rng(setSeed + i*19, 9, 1) * 15);
+    const bars = [0,1,2,3,4].map(i => 110 + rng(setSeed + i*19, 9, 1) * 15);
     const line = [0,1,2,3,4].map(i => [15, 20, 25, 30, 40][rng(setSeed + i*23, 5)]);
-    const spec = { type: "mixed_bar_line", title: `${theme.title} (Test #${testNum})`, labels: theme.labels, bars, line, barName: `Expenditure (${theme.unit})`, lineName: "Profit %" };
+    const spec = { type: "mixed_bar_line", title: `${theme.title} [${chartTag}]`, labels: theme.labels, bars, line, barName: `Expenditure (${theme.unit})`, lineName: "Profit %" };
     const rev = bars.map((e,i) => Number((e * (1 + line[i]/100)).toFixed(1)));
     let q;
     if (qMode === 0) {
@@ -735,14 +792,37 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
       const nextExp = Math.round(bars[2] * 1.2), nextRev = (nextExp * (1 + (line[2]+5)/100)).toFixed(1);
       q = { en: `If ${theme.labels[2]}'s expenditure rises by 20% next year and its profit margin improves by 5 percentage points (to ${line[2]+5}%), find its new revenue.`, hi: `यदि अगले वर्ष ${theme.labels[2]} का व्यय 20% बढ़े और लाभ मार्जिन 5 प्रतिशत अंक बढ़कर ${line[2]+5}% हो जाए, तो नया राजस्व क्या होगा?`, o: [`${(Number(nextRev)+14).toFixed(1)}`,`${nextRev}`,`${(Number(nextRev)-18).toFixed(1)}`,`${(Number(nextRev)+28).toFixed(1)}`], ans: 1, sE: `New Exp = ${bars[2]}×1.2 = ${nextExp}. New Rev = ${nextExp} × (1 + ${line[2]+5}/100) = ${nextRev}.`, sH: `नया व्यय = ${nextExp} ⇒ नया राजस्व = ${nextRev}।` };
     }
-    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag, graphHtml: renderAdvancedDI(spec), en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `Revenue = Expenditure × (1 + Profit%/100).`, trickHi: `राजस्व = व्यय × (1 + लाभ%/100)।` };
+    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_mixed_${chartSlot}`, difficulty: "Hard", source: sourceTag, graphHtml: renderAdvancedDI(spec), en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `Revenue = Expenditure × (1 + Profit%/100).`, trickHi: `राजस्व = व्यय × (1 + लाभ%/100)।` };
   }
 
-  // --- TYPE 2: STACKED BAR OR DOUBLE BAR ---
+  // --- TYPE 2: TRIPLE GROUPED BAR CHART ---
+  if (gType === "grouped_bar_3") {
+    const s1 = [0,1,2,3,4].map(i => 80 + rng(setSeed + i*11, 8, 1) * 10);
+    const s2 = [0,1,2,3,4].map(i => 70 + rng(setSeed + i*17, 8, 1) * 10);
+    const s3 = [0,1,2,3,4].map(i => 60 + rng(setSeed + i*23, 8, 1) * 10);
+    const spec = { type: "grouped_bar_3", title: `${theme.title} [${chartTag}]`, labels: theme.labels, s1, s2, s3, s1Name: theme.s1, s2Name: theme.s2, s3Name: "Other" };
+    const tot2 = s2.reduce((a,b)=>a+b,0), tot3 = s3.reduce((a,b)=>a+b,0);
+    const diff = Math.abs(tot2 - tot3);
+    return {
+      id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_grp3_${chartSlot}`, difficulty: "Hard", source: sourceTag,
+      graphHtml: renderAdvancedDI(spec),
+      en: `Find the total difference between combined ${theme.s2} (${tot2}) and combined Other (${tot3}) across all 5 categories.`,
+      hi: `सभी 5 श्रेणियों में कुल ${theme.s2} (${tot2}) और कुल Other (${tot3}) के बीच अंतर ज्ञात कीजिए।`,
+      oE: [`${diff}`, `${diff + 25}`, `${diff - 15}`, `${tot2 + tot3}`],
+      oH: [`${diff}`, `${diff + 25}`, `${diff - 15}`, `${tot2 + tot3}`],
+      ans: 0,
+      sE: `Sum(${theme.s2}) = ${tot2}; Sum(Other) = ${tot3}. Absolute difference = |${tot2} − ${tot3}| = ${diff}.`,
+      sH: `अंतर = |${tot2} − ${tot3}| = ${diff}।`,
+      trickEn: `Add each series separately across all 5 bars before subtracting.`,
+      trickHi: `पहले प्रत्येक श्रेणी का 5-बार योग निकालें, फिर घटाएं।`
+    };
+  }
+
+  // --- TYPE 3: STACKED BAR OR DOUBLE BAR ---
   if (gType === "stacked_bar" || gType === "double_bar") {
     const s1 = [0,1,2,3,4].map(i => 110 + rng(setSeed + i*17, 9, 1) * 12);
     const s2 = [0,1,2,3,4].map(i => 90 + rng(setSeed + i*29, 8, 1) * 12);
-    const spec = { type: gType, title: `${theme.title} (Set ${setIdx+1})`, labels: theme.labels, s1, s2, s1Name: theme.s1, s2Name: theme.s2 };
+    const spec = { type: gType, title: `${theme.title} [${chartTag}]`, labels: theme.labels, s1, s2, s1Name: theme.s1, s2Name: theme.s2 };
     const sum1 = s1.reduce((a,b)=>a+b,0), sum2 = s2.reduce((a,b)=>a+b,0);
     let q;
     if (qMode === 0) {
@@ -763,15 +843,15 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
       const diffAvg = Math.abs((sum1/5) - (sum2/5)).toFixed(1);
       q = { en: `Find the absolute difference between the average of ${theme.s1} and the average of ${theme.s2} across all 5 categories.`, hi: `सभी 5 श्रेणियों में ${theme.s1} के औसत और ${theme.s2} के औसत का अंतर ज्ञात कीजिए।`, o: [`${(Number(diffAvg)+7.4).toFixed(1)}`,`${diffAvg}`,`${(Number(diffAvg)-4.2).toFixed(1)}`,`${(Number(diffAvg)+11.6).toFixed(1)}`], ans: 1, sE: `Avg(${theme.s1})=${(sum1/5).toFixed(1)}, Avg(${theme.s2})=${(sum2/5).toFixed(1)}. Diff = ${diffAvg}.`, sH: `औसतों का अंतर = |${sum1}-${sum2}| / 5 = ${diffAvg}।` };
     }
-    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag, graphHtml: renderAdvancedDI(spec), en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `Difference of averages = |Sum1 - Sum2| / 5.`, trickHi: `औसतों का अंतर = |योग1 - योग2| / 5।` };
+    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_${gType}_${chartSlot}`, difficulty: "Hard", source: sourceTag, graphHtml: renderAdvancedDI(spec), en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `Difference of averages = |Sum1 - Sum2| / 5.`, trickHi: `औसतों का अंतर = |योग1 - योग2| / 5।` };
   }
 
-  // --- TYPE 3: PIE CHART WITH CENTRAL ANGLE & SUB-RATIO HARD QUESTIONS ---
-  if (gType === "pie") {
+  // --- TYPE 4: PIE / DONUT CHART ---
+  if (gType === "pie" || gType === "donut_pie") {
     const pctSets = [[18,22,25,15,20],[14,26,20,24,16],[12,28,22,18,20],[16,24,18,22,20]];
-    const pcts = pctSets[(testNum + setIdx) % pctSets.length];
-    const totalVal = (40 + rng(setSeed, 8) * 10) * 100; // e.g., 4000..11000
-    const spec = { type: "pie", title: `${theme.title}`, labels: theme.labels, pcts, totalVal, unit: theme.unit };
+    const pcts = pctSets[(testNum + qNum + chartSlot) % pctSets.length];
+    const totalVal = (40 + rng(setSeed, 8) * 10) * 100;
+    const spec = { type: gType, title: `${theme.title} [${chartTag}]`, labels: theme.labels, pcts, totalVal, unit: theme.unit };
     let q;
     if (qMode === 0) {
       const deg = ((pcts[1] + pcts[3]) * 3.6).toFixed(1);
@@ -789,10 +869,10 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
       const avg3 = Math.round(((pcts[0]+pcts[2]+pcts[4])/300) * totalVal);
       q = { en: `What is the average value of ${theme.labels[0]}, ${theme.labels[2]}, and ${theme.labels[4]} together?`, hi: `${theme.labels[0]}, ${theme.labels[2]} और ${theme.labels[4]} का औसत मान कितना है?`, o: [`${avg3 + 110}`,`${avg3}`,`${avg3 - 90}`,`${avg3 * 3}`], ans: 1, sE: `Combined % = ${pcts[0]+pcts[2]+pcts[4]}%. Average = (${pcts[0]+pcts[2]+pcts[4]}/3)% of ${totalVal} = ${avg3}.`, sH: `औसत = ${totalVal} का (${pcts[0]+pcts[2]+pcts[4]}/3)% = ${avg3}।` };
     }
-    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag, graphHtml: renderAdvancedDI(spec), en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `1% of pie = 3.6°; never compute actual values when only % or ratio is asked.`, trickHi: `1% = 3.6°; अनुपात या % पूछने पर कुल मान से गुणा न करें।` };
+    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_${gType}_${chartSlot}`, difficulty: "Hard", source: sourceTag, graphHtml: renderAdvancedDI(spec), en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `1% of pie = 3.6°; never compute actual values when only % or ratio is asked.`, trickHi: `1% = 3.6°; अनुपात या % पूछने पर कुल मान से गुणा न करें।` };
   }
 
-  // --- TYPE 4: MISSING-DATA / RATIO TABLE DI ---
+  // --- TYPE 5: MISSING-DATA / RATIO TABLE DI ---
   if (gType === "missing_table") {
     const tots = [0,1,2,3].map(i => (6 + rng(setSeed + i*13, 6)) * 100);
     const ratios = [[3,2],[5,3],[7,3],[4,1]];
@@ -804,7 +884,7 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
       `${confPct[i]}%`
     ]);
     const grandTot = tots.reduce((a,b)=>a+b, 0);
-    const spec = { type: "missing_table", title: `${theme.title} — Ratio & Missing Data`, headers: ["Zone","Total",`${theme.s1}:${theme.s2}`,"Confirmed %"], rows, note: `Total across all 4 zones = ${grandTot} ${theme.unit}.` };
+    const spec = { type: "missing_table", title: `${theme.title} [${chartTag}]`, headers: ["Zone","Total",`${theme.s1}:${theme.s2}`,"Confirmed %"], rows, note: `Total across all 4 zones = ${grandTot} ${theme.unit}.` };
     const missVal = tots[2];
     const m2 = Math.round(missVal * ratios[2][0] / (ratios[2][0]+ratios[2][1]));
     const c0 = Math.round(tots[0] * confPct[0] / 100), c1 = Math.round(tots[1] * confPct[1] / 100);
@@ -822,17 +902,17 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
       const sumS2 = s2_0 + s2_3;
       q = { en: `Find the sum of ${theme.s2} in ${theme.labels[0]} and ${theme.labels[3]} together.`, hi: `${theme.labels[0]} और ${theme.labels[3]} में ${theme.s2} का कुल योग ज्ञात कीजिए।`, o: [`${sumS2}`,`${sumS2 + 80}`,`${sumS2 - 60}`,`${tots[0] + tots[3]}`], ans: 0, sE: `${theme.s2}(${theme.labels[0]}) = (2/5)×${tots[0]} = ${s2_0}; ${theme.s2}(${theme.labels[3]}) = (1/5)×${tots[3]} = ${s2_3}. Sum = ${sumS2}.`, sH: `योग = ${s2_0} + ${s2_3} = ${sumS2}।` };
     }
-    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag, graphHtml: renderAdvancedDI(spec), en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `Always deduce the missing row first using the Grand Total note.`, trickHi: `पहले Note में दिए गए Grand Total से लुप्त मान निकालें।` };
+    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_table_${chartSlot}`, difficulty: "Hard", source: sourceTag, graphHtml: renderAdvancedDI(spec), en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `Always deduce the missing row first using the Grand Total note.`, trickHi: `पहले Note में दिए गए Grand Total से लुप्त मान निकालें।` };
   }
 
-  // --- TYPE 5: CASELET DI (Text-Based Multi-Step Inference) ---
+  // --- TYPE 6: CASELET DI ---
   if (gType === "caselet") {
-    const totP = (12 + rng(setSeed, 7) * 2) * 100; // 1200..2400
+    const totP = (12 + rng(setSeed, 7) * 2) * 100;
     const pctA = 45, pctB = 35, pctC = 20;
     const cntA = (totP * pctA)/100, cntB = (totP * pctB)/100, cntC = (totP * pctC)/100;
     const acA = Math.round(cntA * 0.4), acB = Math.round(cntB * 0.6);
-    const pE = `Caselet Data: A total of ${totP} passengers boarded three special trains — Rajdhani (${pctA}%), Shatabdi (${pctB}%), and Duronto (${pctC}%). In Rajdhani, 40% opted for AC-1/2 while the rest chose AC-3. In Shatabdi, 60% opted for Executive Class and the remaining chose Chair Car.`;
-    const pH = `केसलेट डेटा: कुल ${totP} यात्री तीन विशेष ट्रेनों — राजधानी (${pctA}%), शताब्दी (${pctB}%) और दुरंतो (${pctC}%) में सवार हुए। राजधानी में 40% ने AC-1/2 और शेष ने AC-3 चुना। शताब्दी में 60% ने एग्जीक्यूटिव क्लास और शेष ने चेयर कार चुना।`;
+    const pE = `Caselet Data [${chartTag}]: A total of ${totP} passengers boarded three special trains — Rajdhani (${pctA}%), Shatabdi (${pctB}%), and Duronto (${pctC}%). In Rajdhani, 40% opted for AC-1/2 while the rest chose AC-3. In Shatabdi, 60% opted for Executive Class and the remaining chose Chair Car.`;
+    const pH = `केसलेट डेटा [${chartTag}]: कुल ${totP} यात्री तीन विशेष ट्रेनों — राजधानी (${pctA}%), शताब्दी (${pctB}%) और दुरंतो (${pctC}%) में सवार हुए। राजधानी में 40% ने AC-1/2 और शेष ने AC-3 चुना। शताब्दी में 60% ने एग्जीक्यूटिव क्लास और शेष ने चेयर कार चुना।`;
     let q;
     if (qMode % 2 === 0) {
       const diff = Math.abs(acB - acA);
@@ -841,18 +921,18 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
       const ratioPct = (((cntA - acA) / cntC) * 100).toFixed(1);
       q = { en: `Rajdhani AC-3 passengers are what percentage of total Duronto passengers?`, hi: `राजधानी AC-3 के यात्री, दुरंतो के कुल यात्रियों का कितने प्रतिशत हैं?`, o: [`${(Number(ratioPct)+12).toFixed(1)}%`,`${ratioPct}%`,`${(Number(ratioPct)-9).toFixed(1)}%`,`150.0%`], ans: 1, sE: `Rajdhani AC-3 = 60% of ${cntA} = ${cntA-acA}. Duronto = ${cntC}. % = (${cntA-acA}/${cntC})×100 = ${ratioPct}%.`, sH: `(${cntA-acA}/${cntC})×100 = ${ratioPct}%।` };
     }
-    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag, passageEn: pE, passageHi: pH, en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `Convert Caselet text into a quick 3-row scratch table first.`, trickHi: `केसलेट को तुरंत 3-पंक्ति की तालिका में लिख लें।` };
+    return { id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_caselet_${chartSlot}`, difficulty: "Hard", source: sourceTag, passageEn: pE, passageHi: pH, en: q.en, hi: q.hi, optionsEn: q.o, optionsHi: q.o, correctIndex: q.ans, solEn: q.sE, solHi: q.sH, trickEn: `Convert Caselet text into a quick 3-row scratch table first.`, trickHi: `केसलेट को तुरंत 3-पंक्ति की तालिका में लिख लें।` };
   }
 
-  // --- TYPE 6: SCATTER PLOT (Efficiency Ratio Y/X) ---
+  // --- TYPE 7: SCATTER PLOT ---
   if (gType === "scatter") {
     const xs = [20, 25, 30, 40, 50];
     const ys = [0,1,2,3,4].map(i => xs[i] * (4 + rng(setSeed + i*11, 5)));
-    const spec = { type: "scatter", title: `${theme.title} — Efficiency Scatter`, labels: theme.labels, xs, ys, xUnit: "Hours", yUnit: theme.unit };
+    const spec = { type: "scatter", title: `${theme.title} [${chartTag}]`, labels: theme.labels, xs, ys, xUnit: "Hours", yUnit: theme.unit };
     const rates = ys.map((y,i)=> Number((y/xs[i]).toFixed(2)));
     const maxRate = Math.max(...rates), bestIdx = rates.indexOf(maxRate);
     return {
-      id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag,
+      id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_scatter_${chartSlot}`, difficulty: "Hard", source: sourceTag,
       graphHtml: renderAdvancedDI(spec),
       en: `Which route/zone achieves the highest efficiency ratio (Y / X, i.e., ${theme.unit} per Hour) based on the scatter plot?`,
       hi: `स्कैटर प्लॉट के आधार पर किस रूट/ज़ोन की दक्षता (Y / X) सबसे अधिक है?`,
@@ -865,14 +945,14 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
     };
   }
 
-  // --- TYPE 7: VENN DIAGRAM ---
+  // --- TYPE 8: VENN DIAGRAM ---
   if (gType === "venn") {
     const onlyA = 55 + rng(setSeed, 6)*5, both = 30 + rng(setSeed+2, 5)*5, onlyB = 45 + rng(setSeed+4, 6)*5, neither = 20;
     const tot = onlyA + both + onlyB + neither;
-    const spec = { type: "venn", title: `${theme.title}`, nameA: theme.s1, nameB: theme.s2, onlyA, both, onlyB, neither };
+    const spec = { type: "venn", title: `${theme.title} [${chartTag}]`, nameA: theme.s1, nameB: theme.s2, onlyA, both, onlyB, neither };
     const pctOnlyOne = (((onlyA + onlyB) / tot) * 100).toFixed(1);
     return {
-      id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag,
+      id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_venn_${chartSlot}`, difficulty: "Hard", source: sourceTag,
       graphHtml: renderAdvancedDI(spec),
       en: `What percentage of the total surveyed group (${tot}) belongs to EXACTLY ONE of ${theme.s1} or ${theme.s2}?`,
       hi: `कुल सर्वेक्षित समूह (${tot}) का कितने प्रतिशत केवल एक (${theme.s1} या ${theme.s2}) से संबंधित है?`,
@@ -885,13 +965,13 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
     };
   }
 
-  // --- TYPE 8: MULTI-LINE TREND GRAPH ---
+  // --- TYPE 9: MULTI-LINE / AREA TREND GRAPH ---
   const s1 = [0,1,2,3,4].map(i => 140 + rng(setSeed + i*17, 9, 1)*15);
   const s2 = [0,1,2,3,4].map(i => 120 + rng(setSeed + i*23, 8, 1)*15);
-  const spec = { type: "multi_line", title: `${theme.title}`, labels: theme.labels, s1, s2, s1Name: theme.s1, s2Name: theme.s2 };
+  const spec = { type: gType, title: `${theme.title} [${chartTag}]`, labels: theme.labels, s1, s2, s1Name: theme.s1, s2Name: theme.s2 };
   const growth1 = (((s1[4] - s1[0]) / s1[0]) * 100).toFixed(1);
   return {
-    id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, difficulty: "Hard", source: sourceTag,
+    id: qid, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name, archetype: `di_${gType}_${chartSlot}`, difficulty: "Hard", source: sourceTag,
     graphHtml: renderAdvancedDI(spec),
     en: `Calculate the percentage change in ${theme.s1} from ${theme.labels[0]} (${s1[0]}) to ${theme.labels[4]} (${s1[4]}).`,
     hi: `${theme.labels[0]} (${s1[0]}) से ${theme.labels[4]} (${s1[4]}) तक ${theme.s1} में प्रतिशत परिवर्तन ज्ञात कीजिए।`,
@@ -909,10 +989,10 @@ function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 /* ============================================================================
    4. STRICT CHAPTER-MAPPED NON-DI GENERATORS (PERMUTED BY testNum!)
    ============================================================================ */
-let GLOBAL_USED_FP = new Set(JSON.parse(safeGet("ep14_used_fp", "[]")));
+let GLOBAL_USED_FP = new Set(JSON.parse(safeGet("ep15_used_fp", "[]")));
 const TEST_REGISTRY = {};
 function shortHash(str) { let h = 0x811c9dc5; for (let i=0;i<str.length;i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h>>>0).toString(36); }
-function persistFP() { if (GLOBAL_USED_FP.size > 16000) GLOBAL_USED_FP = new Set(Array.from(GLOBAL_USED_FP).slice(-9000)); safeSet("ep14_used_fp", JSON.stringify(Array.from(GLOBAL_USED_FP))); }
+function persistFP() { if (GLOBAL_USED_FP.size > 16000) GLOBAL_USED_FP = new Set(Array.from(GLOBAL_USED_FP).slice(-9000)); safeSet("ep15_used_fp", JSON.stringify(Array.from(GLOBAL_USED_FP))); }
 function hashStr(s) { let h = 17; for (let i=0;i<s.length;i++) h=(h*37+s.charCodeAt(i))%1000003; return h; }
 function rng(seed, mod, add=0) { return (((seed % mod) + mod) % mod) + add; }
 
@@ -2273,13 +2353,13 @@ function buildQuestionsForTest(exam, testObj) {
       return;
     }
 
-    // 0B. RRB Station Master — Data Interpretation (30Q): 30Q ONLY DI!
+    // 0B. RRB Station Master — Data Interpretation (30Q): 30Q ONLY DI, EVERY QUESTION HAS DISTINCT CHART/GRAPH!
     if (sub.id === "sm_di") {
       const pureDiChaps = sub.chapters.filter(ch => isStrictDIChapter(sub.name, ch));
       for (let j = 0; j < count; j++) {
         const qNum = startQNum + j;
-        const chap = pureDiChaps[(testNum * 2 + Math.floor(j / 5)) % pureDiChaps.length];
-        questions.push(createUniqueQ(sub, chap, j, qNum));
+        const chap = pureDiChaps[(testNum * 3 + j) % pureDiChaps.length];
+        questions.push(createUniqueQ(sub, chap, j * 7 + testNum * 13, qNum));
       }
       return;
     }
@@ -2365,6 +2445,8 @@ function buildQuestionsForTest(exam, testObj) {
       for (let i = 0; i < 10; i++) {
         questions.push(createUniqueQ(sub, testObj.chapterName, i, i + 1, { passageIdx: Math.floor(i / 5) % HINDI_RC_PASSAGES.length, qIdx: i % 5 }));
       }
+    } else if (isStrictDIChapter(sub.name, testObj.chapterName)) {
+      for (let i = 0; i < 10; i++) questions.push(createUniqueQ(sub, testObj.chapterName, i * 7 + testNum * 11, i + 1));
     } else {
       for (let i = 0; i < 10; i++) questions.push(createUniqueQ(sub, testObj.chapterName, i, i + 1));
     }
@@ -2956,7 +3038,7 @@ function openCloudConfigModal() {
     <label class="field-label">Supabase Anon Key</label>
     <input id="sbKeyIn" class="input-box" style="margin-bottom:10px;" value="${CLOUD.supabaseKey}" placeholder="eyJhbGciOi...">
     <button class="btn btn-success" onclick="CLOUD.supabaseUrl=document.getElementById('sbUrlIn').value.trim();CLOUD.supabaseKey=document.getElementById('sbKeyIn').value.trim();safeSet('ep10_cloud',JSON.stringify(CLOUD));updateOnlinePill();showToast('☁️ Cloud config saved!');closeModal();">Save Cloud Config</button>
-    <button class="btn btn-outline" style="margin-top:8px;" onclick="if(confirm('Reset zero-repeat registry?')){GLOBAL_USED_FP.clear();safeRemove('ep14_used_fp');showToast('Repeat registry cleared');}">Reset Zero-Repeat Registry (${GLOBAL_USED_FP.size})</button>`);
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="if(confirm('Reset zero-repeat registry?')){GLOBAL_USED_FP.clear();safeRemove('ep15_used_fp');showToast('Repeat registry cleared');}">Reset Zero-Repeat Registry (${GLOBAL_USED_FP.size})</button>`);
 }
 function openModal(html) { document.getElementById("modalSheet").innerHTML = html; document.getElementById("modalBg").classList.remove("hidden"); }
 function closeModal() { document.getElementById("modalBg").classList.add("hidden"); }
