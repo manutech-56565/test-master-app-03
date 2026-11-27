@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="100% FREE Online CBT Mock Test Platform for RRB, SSC & UPSSSC Exams (2026 Pattern)">
-<title>ExamPrep Online FREE v7 — Previous Button & Formula-Executed Solutions</title>
+<title>ExamPrep Online FREE v8 — Station Master Exact Order & Resume Lock</title>
 <style>
   :root {
     --primary: #0ea5e9;
@@ -267,8 +267,8 @@
     <button class="tab-btn active" data-tab="full_mock" onclick="switchTab('full_mock')">📝 Full Mock</button>
     <button class="tab-btn" data-tab="sectional" onclick="switchTab('sectional')">📚 Sectional</button>
     <button class="tab-btn" data-tab="chapter" onclick="switchTab('chapter')">🎯 Chapter</button>
-    <button class="tab-btn" data-tab="pyq_practice" onclick="switchTab('pyq_practice')">🔁 PYQ Practice</button>
-    <button class="tab-btn" data-tab="pyq_real" onclick="switchTab('pyq_real')">📜 Previous Year Papers</button>
+    <button id="tabPyqPracBtn" class="tab-btn" data-tab="pyq_practice" onclick="switchTab('pyq_practice')">🔁 PYQ Practice</button>
+    <button id="tabPyqRealBtn" class="tab-btn" data-tab="pyq_real" onclick="switchTab('pyq_real')">📜 Previous Year Papers</button>
     <button class="tab-btn" data-tab="my_attempts" onclick="switchTab('my_attempts')">📊 My Attempts</button>
   </div>
 
@@ -276,7 +276,7 @@
 
   <div class="bottom-nav">
     <button class="bnav-item active" onclick="switchTab('full_mock')"><span class="bnav-ico">🏠</span>Tests</button>
-    <button class="bnav-item" onclick="switchTab('pyq_real')"><span class="bnav-ico">📜</span>Real PYQ</button>
+    <button id="bnavPyqBtn" class="bnav-item" onclick="switchTab('pyq_real')"><span class="bnav-ico">📜</span>Real PYQ</button>
     <button class="bnav-item" onclick="switchTab('my_attempts')"><span class="bnav-ico">📊</span>Attempts</button>
     <button class="bnav-item" onclick="openBookmarksView()"><span class="bnav-ico">🔖</span>Bookmarks</button>
     <button class="bnav-item" onclick="openCloudConfigModal()"><span class="bnav-ico">☁️</span>Cloud</button>
@@ -351,14 +351,14 @@ async function syncAttemptToSupabase(rec) {
 const EXAMS = [
   {
     id: "station_master", name: "RRB Station Master", code: "CEN 08/2026", totalQ: 100, durationMin: 120, posMarks: 1, negMarks: 0.33,
-    fullCount: 20, sectionalPerSub: 30, pyqYears: [2023,2024,2025,2026], pyqShifts: 3, cutoff: 72.5,
-    topTopics: ["Hard Mixed DI", "Time-Speed-Distance", "Profit-Loss-Discount", "Binary Logic", "Syllogism", "Work-Power-Energy"],
-    trending2026: ["Stacked/Combo Railway DI", "Missing Table DI", "Caselet DI", "English RC Inference"],
+    fullCount: 20, sectionalPerSub: 30, pyqYears: [2023,2024,2025,2026], pyqShifts: 3, cutoff: 72.5, hidePyq: true,
+    topTopics: ["15 Sci + 15 Math", "Hard Mixed DI", "2x5Q English RC", "Binary Logic", "Syllogism", "Mental Reasoning"],
+    trending2026: ["15 Sci + 15 Math Split", "30Q DI", "10Q Logical + 10Q RC", "20Q Mental Reasoning"],
     subjects: [
-      { id: "sm_math_sci", name: "Basic Science & Maths", qCount: 30, chapters: ["Number System","LCM-HCF","Ratio-Proportion","Average","Percentage","Profit-Loss-Discount","Time-Speed-Distance","Time-Work","Algebra","Linear Equation","AP","Geometry","Trigonometry","Area-Volume","Probability","Statistics","Units-Measurement","Mass-Weight-Density","Work-Power-Energy","Kinetic Energy","Friction","Speed-Velocity-Relative Velocity","Heat-Temperature","Basic Electricity","Levers-Simple Machines"] },
-      { id: "sm_di", name: "Data Interpretation (DI)", qCount: 30, chapters: ["Table DI","Bar Graph DI","Pie Chart DI","Line Graph DI","Scatter Plot","Statistical Distribution","Venn Diagram (Data)","Data Sufficiency","Data Arrangement","Text-Based Data Inference"] },
-      { id: "sm_logical", name: "Logical & English RC", qCount: 20, chapters: ["English RC 1","English RC 2","Binary Logic","Syllogism","Clocks-Calendars","Assumptions","Blood Relation","Family Tree","Logic Puzzles"] },
-      { id: "sm_reason", name: "Mental Reasoning", qCount: 20, chapters: ["Analogy","Series Completion","Coding-Decoding","Ranking-Arrangement"] }
+      { id: "sm_math_sci", name: "Basic Science & Maths", qCount: 30, sectionalMin: 30, chapters: ["Number System","LCM-HCF","Ratio-Proportion","Average","Percentage","Profit-Loss-Discount","Time-Speed-Distance","Time-Work","Algebra","Linear Equation","AP","Geometry","Trigonometry","Area-Volume","Probability","Statistics","Units-Measurement","Mass-Weight-Density","Work-Power-Energy","Kinetic Energy","Friction","Speed-Velocity-Relative Velocity","Heat-Temperature","Basic Electricity","Levers-Simple Machines"] },
+      { id: "sm_di", name: "Data Interpretation (DI)", qCount: 30, sectionalMin: 40, chapters: ["Table DI","Bar Graph DI","Pie Chart DI","Line Graph DI","Scatter Plot","Statistical Distribution","Venn Diagram (Data)","Data Sufficiency","Data Arrangement","Text-Based Data Inference"] },
+      { id: "sm_logical", name: "Logical & English RC", qCount: 20, sectionalMin: 25, chapters: ["English RC 1","English RC 2","Binary Logic","Syllogism","Clocks-Calendars","Assumptions","Blood Relation","Family Tree","Logic Puzzles"] },
+      { id: "sm_reason", name: "Mental Reasoning", qCount: 20, sectionalMin: 25, chapters: ["Analogy","Series Completion","Coding-Decoding","Ranking-Arrangement"] }
     ]
   },
   {
@@ -909,10 +909,10 @@ function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 /* ============================================================================
    4. STRICT CHAPTER-MAPPED NON-DI GENERATORS (PERMUTED BY testNum!)
    ============================================================================ */
-let GLOBAL_USED_FP = new Set(JSON.parse(safeGet("ep13_used_fp", "[]")));
+let GLOBAL_USED_FP = new Set(JSON.parse(safeGet("ep14_used_fp", "[]")));
 const TEST_REGISTRY = {};
 function shortHash(str) { let h = 0x811c9dc5; for (let i=0;i<str.length;i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h>>>0).toString(36); }
-function persistFP() { if (GLOBAL_USED_FP.size > 16000) GLOBAL_USED_FP = new Set(Array.from(GLOBAL_USED_FP).slice(-9000)); safeSet("ep13_used_fp", JSON.stringify(Array.from(GLOBAL_USED_FP))); }
+function persistFP() { if (GLOBAL_USED_FP.size > 16000) GLOBAL_USED_FP = new Set(Array.from(GLOBAL_USED_FP).slice(-9000)); safeSet("ep14_used_fp", JSON.stringify(Array.from(GLOBAL_USED_FP))); }
 function hashStr(s) { let h = 17; for (let i=0;i<s.length;i++) h=(h*37+s.charCodeAt(i))%1000003; return h; }
 function rng(seed, mod, add=0) { return (((seed % mod) + mod) % mod) + add; }
 
@@ -1169,14 +1169,53 @@ function chScienceRouter(chap, v, s) {
       trE:`Product / Sum = ${prod}/${sum} = ${req} Ω (always smaller than the smallest resistor ${r2} Ω).`, trH:`गुणनफल / योग = ${prod}/${sum} = ${req} Ω।`
     };
   }
-  const m=4+rng(s,7), vel=6+rng(s+1,5)*2, ke=0.5*m*vel*vel, newVel=vel*2, newKe=0.5*m*newVel*newVel;
-  return {
-    en:`A ${m} kg body moves at ${vel} m/s. If velocity is doubled, find its new Kinetic Energy.`, hi:`${m} किग्रा की वस्तु ${vel} मी/से से चलती है। वेग दोगुना करने पर नई गतिज ऊर्जा क्या होगी?`,
-    oE:[`${newKe} J`,`${ke*2} J`,`${ke} J`,`${ke*3} J`], oH:[`${newKe} J`,`${ke*2} J`,`${ke} J`,`${ke*3} J`], ans:0,
-    sE:`Step 1 (Given): Mass (m) = ${m} kg, Initial velocity (v₁) = ${vel} m/s, New velocity (v₂) = 2 × ${vel} = ${newVel} m/s.\nStep 2 (Formula): Kinetic Energy (KE) = ½ × m × v².\nStep 3 (Substitute New Velocity): KE₂ = 0.5 × ${m} × (${newVel})² = ${0.5*m} × ${newVel*newVel}.\nStep 4 (Execute Multiplication): KE₂ = ${newKe} J.`,
-    sH:`चरण 1 (दिया है): m = ${m} किग्रा, नया वेग v₂ = 2 × ${vel} = ${newVel} मी/से।\nचरण 2 (सूत्र): KE = ½mv²।\nचरण 3 (मान रखें): ½ × ${m} × (${newVel})² = ${0.5*m} × ${newVel*newVel}।\nचरण 4 (गुणा करें): ${newKe} जूल।`,
-    trE:`Since KE ∝ v², doubling v multiplies KE by 2² = 4 ⇒ 4 × ${ke} = ${newKe} J.`, trH:`वेग दोगुना ⇒ गतिज ऊर्जा 4 गुना = 4 × ${ke} = ${newKe} जूल।`
-  };
+  const sciVariants = [
+    {
+      arch: "sci_ke_doubled",
+      en: `A ${4+rng(s,7)} kg body moves at ${6+rng(s+1,5)*2} m/s. If its velocity is doubled, find its new Kinetic Energy.`,
+      hi: `${4+rng(s,7)} किग्रा की वस्तु ${6+rng(s+1,5)*2} मी/से से चलती है। वेग दोगुना करने पर नई गतिज ऊर्जा क्या होगी?`,
+      oE: [`${0.5*(4+rng(s,7))*Math.pow((6+rng(s+1,5)*2)*2,2)} J`, `${0.5*(4+rng(s,7))*Math.pow(6+rng(s+1,5)*2,2)*2} J`, `${0.5*(4+rng(s,7))*Math.pow(6+rng(s+1,5)*2,2)} J`, `${0.5*(4+rng(s,7))*Math.pow(6+rng(s+1,5)*2,2)*3} J`],
+      oH: [`${0.5*(4+rng(s,7))*Math.pow((6+rng(s+1,5)*2)*2,2)} जूल`, `${0.5*(4+rng(s,7))*Math.pow(6+rng(s+1,5)*2,2)*2} जूल`, `${0.5*(4+rng(s,7))*Math.pow(6+rng(s+1,5)*2,2)} जूल`, `${0.5*(4+rng(s,7))*Math.pow(6+rng(s+1,5)*2,2)*3} जूल`],
+      ans: 0,
+      sE: `Step 1 (Given): m = ${4+rng(s,7)} kg, v₁ = ${6+rng(s+1,5)*2} m/s, v₂ = ${(6+rng(s+1,5)*2)*2} m/s.\nStep 2 (Formula): KE = ½mv².\nStep 3 (Substitute v₂): KE₂ = 0.5 × ${4+rng(s,7)} × (${(6+rng(s+1,5)*2)*2})².\nStep 4 (Calculate): KE₂ = ${0.5*(4+rng(s,7))*Math.pow((6+rng(s+1,5)*2)*2,2)} J.`,
+      sH: `चरण 1 (दिया है): m = ${4+rng(s,7)} किग्रा, v₂ = ${(6+rng(s+1,5)*2)*2} मी/से।\nचरण 2 (सूत्र): KE = ½mv²।\nचरण 3 (मान रखें): 0.5 × ${4+rng(s,7)} × ${Math.pow((6+rng(s+1,5)*2)*2,2)}।\nचरण 4 (परिणाम): ${0.5*(4+rng(s,7))*Math.pow((6+rng(s+1,5)*2)*2,2)} जूल।`,
+      trE: `KE ∝ v², so doubling velocity multiplies KE by 2² = 4.`, trH: `वेग दोगुना करने पर गतिज ऊर्जा 4 गुना हो जाती है।`
+    },
+    {
+      arch: "sci_chem_ph_mole",
+      en: `Which of the following statements about pH scale and chemical bonding is CORRECT?`,
+      hi: `pH स्केल और रासायनिक बंध के संबंध में निम्नलिखित में से कौन सा कथन सही है?`,
+      oE: ["An aqueous solution with pH = 2 has 100 times higher [H⁺] concentration than pH = 4","pH = 7 represents a strongly acidic solution","Covalent bonds are formed by complete transfer of electrons","Baking soda is chemically sodium carbonate decahydrate"],
+      oH: ["pH = 2 वाले विलयन में [H⁺] सांद्रता, pH = 4 की तुलना में 100 गुना अधिक होती है","pH = 7 प्रबल अम्लीय विलयन दर्शाता है","सहसंयोजक बंध इलेक्ट्रॉनों के पूर्ण स्थानांतरण से बनते हैं","बेकिंग सोडा रासायनिक रूप से सोडियम कार्बोनेट डेकाहाइड्रेट है"],
+      ans: 0,
+      sE: `Step 1 (pH Formula): pH = −log₁₀[H⁺].\nStep 2 (Compare pH 2 vs pH 4): [H⁺] at pH 2 = 10⁻² M; [H⁺] at pH 4 = 10⁻⁴ M.\nStep 3 (Ratio): 10⁻² / 10⁻⁴ = 10² = 100 times higher.`,
+      sH: `चरण 1 (सूत्र): pH = −log₁₀[H⁺]।\nचरण 2 (तुलना): pH 2 पर [H⁺] = 10⁻² M और pH 4 पर 10⁻⁴ M।\nचरण 3 (अनुपात): 10⁻² / 10⁻⁴ = 100 गुना अधिक।`,
+      trE: `Each 1-unit drop in pH = 10× increase in [H⁺]; 2 units drop = 10² = 100×.`, trH: `pH में 1 की कमी = 10 गुना अम्लीयता; 2 की कमी = 100 गुना।`
+    },
+    {
+      arch: "sci_bio_optics",
+      en: `A concave mirror of focal length 15 cm forms a real, inverted image of the same size as the object. At what distance from the mirror is the object placed?`,
+      hi: `15 सेमी फोकस दूरी का एक अवतल दर्पण वस्तु के समान आकार का वास्तविक व उल्टा प्रतिबिंब बनाता है। वस्तु दर्पण से कितनी दूरी पर रखी है?`,
+      oE: ["30 cm in front of the mirror","15 cm in front of the mirror","60 cm in front of the mirror","10 cm in front of the mirror"],
+      oH: ["दर्पण के सामने 30 सेमी दूरी पर","दर्पण के सामने 15 सेमी दूरी पर","दर्पण के सामने 60 सेमी दूरी पर","दर्पण के सामने 10 सेमी दूरी पर"],
+      ans: 0,
+      sE: `Step 1 (Given): Focal length (f) = 15 cm (concave mirror).\nStep 2 (Mirror Rule): A concave mirror forms a real, inverted image of equal size (magnification m = −1) ONLY when object is at Centre of Curvature (C = 2f).\nStep 3 (Calculate Distance): u = 2f = 2 × 15 = 30 cm.`,
+      sH: `चरण 1 (दिया है): फोकस दूरी (f) = 15 सेमी।\nचरण 2 (नियम): समान आकार का वास्तविक प्रतिबिंब वक्रता केंद्र (2f) पर बनता है।\nचरण 3 (गणना): 2 × 15 = 30 सेमी।`,
+      trE: `Equal size real image in concave mirror ⇔ Object at C = 2f = 30 cm.`, trH: `अवतल दर्पण में समान आकार का प्रतिबिंब हमेशा 2f (= 30 सेमी) पर बनता है।`
+    },
+    {
+      arch: "sci_lever_power",
+      en: `A crane lifts a ${200+rng(s,5)*50} kg railway sleeper vertically through ${5+rng(s+1,4)} m in 10 seconds. Find the power delivered (g = 10 m/s²).`,
+      hi: `एक क्रेन ${200+rng(s,5)*50} किग्रा के स्लीपर को 10 सेकंड में ${5+rng(s+1,4)} मी ऊँचाई तक उठाती है। शक्ति ज्ञात कीजिए (g = 10 मी/से²)।`,
+      oE: [`${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} W`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/5} W`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/20} W`, `${(200+rng(s,5)*50)*(5+rng(s+1,4))} W`],
+      oH: [`${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} वाट`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/5} वाट`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/20} वाट`, `${(200+rng(s,5)*50)*(5+rng(s+1,4))} वाट`],
+      ans: 0,
+      sE: `Step 1 (Work Formula): W = mgh = ${200+rng(s,5)*50} × 10 × ${5+rng(s+1,4)} = ${(200+rng(s,5)*50)*10*(5+rng(s+1,4))} J.\nStep 2 (Power Formula): P = W / t.\nStep 3 (Execute Division): P = ${(200+rng(s,5)*50)*10*(5+rng(s+1,4))} / 10 = ${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} W.`,
+      sH: `चरण 1 (कार्य): W = mgh = ${(200+rng(s,5)*50)*10*(5+rng(s+1,4))} जूल।\nचरण 2 (शक्ति सूत्र): P = W / t।\nचरण 3 (भाग दें): ${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} वाट।`,
+      trE: `Since t = 10 s, dividing m×10×h by 10 cancels 10 ⇒ m × h × 10? Wait: (m×10×h)/10 = m×h!`, trH: `समय 10 सेकंड होने से (m × 10 × h) ÷ 10 = ${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} वाट।`
+    }
+  ];
+  return sciVariants[(v + rng(s, 4)) % sciVariants.length];
 }
 
 // HARD-LEVEL LOGICAL & MENTAL REASONING ENGINE (5–6 DISTINCT ARCHETYPES PER CHAPTER — MAX 1 PER TYPE IN ANY TEST!)
@@ -2207,22 +2246,74 @@ function buildQuestionsForTest(exam, testObj) {
     return qObj;
   };
 
-  // SYLLABUS-BASED SECTION PLANNER (Guarantees 2 RC × 5Q = 10Q in Station Master, 5Q RC in SSC English, 2×5Q Hindi Passages in PET!)
+  const SM_PURE_MATH_CHAPS = ["Number System","LCM-HCF","Ratio-Proportion","Average","Percentage","Profit-Loss-Discount","Time-Speed-Distance","Time-Work","Algebra","Linear Equation","AP","Geometry","Trigonometry","Area-Volume","Probability","Statistics"];
+  const SM_PURE_SCI_CHAPS = ["Units-Measurement","Mass-Weight-Density","Work-Power-Energy","Kinetic Energy","Friction","Speed-Velocity-Relative Velocity","Heat-Temperature","Basic Electricity","Levers-Simple Machines"];
+
+  // SYLLABUS-BASED SECTION PLANNER
   const pushSyllabusSection = (sub, count, startQNum) => {
     const pBase = (testNum * 2) % SM_RC_PASSAGES.length;
-    // 1. RRB Station Master — Logical & English RC (20Q = 5Q RC1 + 5Q RC2 + 10Q Logical Reasoning)
+
+    // 0A. RRB Station Master — Basic Science & Maths (30Q): 15Q ONLY General Science + 15Q ONLY Maths!
+    if (sub.id === "sm_math_sci") {
+      for (let j = 0; j < count; j++) {
+        const qNum = startQNum + j;
+        if (j < 15) {
+          const sciChap = SM_PURE_SCI_CHAPS[(testNum * 3 + j) % SM_PURE_SCI_CHAPS.length];
+          const qObj = createUniqueQ(sub, sciChap, j, qNum);
+          qObj.subjectName = "General Science (15Q)";
+          questions.push(qObj);
+        } else {
+          const mIdx = j - 15;
+          const mathChap = SM_PURE_MATH_CHAPS[(testNum * 3 + mIdx) % SM_PURE_MATH_CHAPS.length];
+          const qObj = createUniqueQ(sub, mathChap, j, qNum);
+          qObj.subjectName = "Mathematics (15Q)";
+          questions.push(qObj);
+        }
+      }
+      return;
+    }
+
+    // 0B. RRB Station Master — Data Interpretation (30Q): 30Q ONLY DI!
+    if (sub.id === "sm_di") {
+      const pureDiChaps = sub.chapters.filter(ch => isStrictDIChapter(sub.name, ch));
+      for (let j = 0; j < count; j++) {
+        const qNum = startQNum + j;
+        const chap = pureDiChaps[(testNum * 2 + Math.floor(j / 5)) % pureDiChaps.length];
+        questions.push(createUniqueQ(sub, chap, j, qNum));
+      }
+      return;
+    }
+
+    // 1. RRB Station Master — Logical & English RC (20Q): 10Q ONLY Logical Reasoning + 10Q ONLY English Comprehension (2x5Q)!
     if (sub.id === "sm_logical") {
       const logicChaps = sub.chapters.filter(ch => !ch.toLowerCase().includes("english rc"));
       for (let j = 0; j < count; j++) {
         const qNum = startQNum + j;
-        if (j < 5) {
-          questions.push(createUniqueQ(sub, "English RC 1", j, qNum, { passageIdx: pBase, qIdx: j }));
-        } else if (j < 10) {
-          questions.push(createUniqueQ(sub, "English RC 2", j, qNum, { passageIdx: (pBase + 1) % SM_RC_PASSAGES.length, qIdx: j - 5 }));
+        if (j < 10) {
+          const chap = logicChaps[(testNum * 3 + j) % logicChaps.length];
+          const qObj = createUniqueQ(sub, chap, j, qNum);
+          qObj.subjectName = "Logical Reasoning (10Q)";
+          questions.push(qObj);
+        } else if (j < 15) {
+          const qObj = createUniqueQ(sub, "English RC 1", j, qNum, { passageIdx: pBase, qIdx: j - 10 });
+          qObj.subjectName = "English Comprehension (10Q)";
+          questions.push(qObj);
         } else {
-          const chap = logicChaps[(testNum * 3 + (j - 10)) % logicChaps.length];
-          questions.push(createUniqueQ(sub, chap, j, qNum));
+          const qObj = createUniqueQ(sub, "English RC 2", j, qNum, { passageIdx: (pBase + 1) % SM_RC_PASSAGES.length, qIdx: j - 15 });
+          qObj.subjectName = "English Comprehension (10Q)";
+          questions.push(qObj);
         }
+      }
+      return;
+    }
+
+    // 1B. RRB Station Master — Mental Reasoning (20Q): 20Q ONLY Mental Reasoning!
+    if (sub.id === "sm_reason") {
+      const mrChaps = sub.chapters;
+      for (let j = 0; j < count; j++) {
+        const qNum = startQNum + j;
+        const chap = mrChaps[(testNum * 3 + j) % mrChaps.length];
+        questions.push(createUniqueQ(sub, chap, j, qNum));
       }
       return;
     }
@@ -2474,7 +2565,10 @@ function bootApp() {
   if (!STATE.user) { document.getElementById("authScreen").classList.remove("hidden"); document.getElementById("appShell").classList.add("hidden"); return; }
   document.getElementById("authScreen").classList.add("hidden"); document.getElementById("appShell").classList.remove("hidden");
   updateOnlinePill(); renderExamSelector(); renderMainContent();
+  restoreActiveTestIfSaved();
 }
+document.addEventListener("visibilitychange", () => { if (document.hidden && ACTIVE_TEST) persistActiveTestSnapshot(); });
+window.addEventListener("pagehide", () => { if (ACTIVE_TEST) persistActiveTestSnapshot(); });
 function renderExamSelector() { document.getElementById("examSelectorBar").innerHTML = EXAMS.map(e => `<button class="exam-pill ${e.id === STATE.selectedExamId ? 'active' : ''}" onclick="selectExam('${e.id}')">${e.name}</button>`).join(""); }
 function selectExam(examId) { STATE.selectedExamId = examId; STATE.selectedSubjectId = "ALL"; STATE.selectedChapter = "ALL"; STATE.selectedPyqYear = "ALL"; if (STATE.user) STATE.user.exam_selected = examId; saveState(); renderExamSelector(); renderMainContent(); }
 function switchTab(tab) { STATE.activeTab = tab; document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab)); renderMainContent(); }
@@ -2499,6 +2593,15 @@ function renderTestCard(exam, t) {
 
 function renderMainContent() {
   const el = document.getElementById("mainContent"), exam = getCurrentExam();
+  const hidePyq = !!exam.hidePyq;
+  const pPrac = document.getElementById("tabPyqPracBtn"), pReal = document.getElementById("tabPyqRealBtn"), bPyq = document.getElementById("bnavPyqBtn");
+  if (pPrac) pPrac.classList.toggle("hidden", hidePyq);
+  if (pReal) pReal.classList.toggle("hidden", hidePyq);
+  if (bPyq) bPyq.classList.toggle("hidden", hidePyq);
+  if (hidePyq && (STATE.activeTab === "pyq_practice" || STATE.activeTab === "pyq_real")) {
+    STATE.activeTab = "full_mock";
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "full_mock"));
+  }
   if (STATE.activeTab === "my_attempts") { renderMyAttemptsTab(el); return; }
   const userAtts = STATE.attempts.filter(a => a.user_id === STATE.user.user_id);
   const avgAcc = userAtts.length ? Math.round(userAtts.reduce((s,a)=>s+a.accuracy,0)/userAtts.length) : 0;
@@ -2513,7 +2616,7 @@ function renderMainContent() {
     <div class="exam-hero">
       <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="font-size:17.5px;">${exam.name}</h2><span class="free-badge">HARD DI • UNIQUE</span></div>
       <div style="font-size:12px;opacity:0.9;">${exam.code} • Negative Marking: -${exam.negMarks}</div>
-      <div class="hero-meta"><span class="hero-chip">📝 ${exam.fullCount} Full (${exam.totalQ}Q)</span><span class="hero-chip">📚 ${exam.subjects.length * exam.sectionalPerSub} Sectional</span><span class="hero-chip">🎯 ${totalChapters * 5} Chapter (10Q)</span><span class="hero-chip">📜 ${exam.pyqYears.length * exam.pyqShifts} Real PYQs</span></div>
+      <div class="hero-meta"><span class="hero-chip">📝 ${exam.fullCount} Full (${exam.totalQ}Q)</span><span class="hero-chip">📚 ${exam.subjects.length * exam.sectionalPerSub} Sectional</span><span class="hero-chip">🎯 ${totalChapters * 5} Chapter (10Q)</span>${exam.hidePyq ? '' : `<span class="hero-chip">📜 ${exam.pyqYears.length * exam.pyqShifts} Real PYQs</span>`}</div>
     </div>
     <div class="analysis-card">
       <div style="font-size:13px;font-weight:800;color:#92400e;display:flex;justify-content:space-between;"><span>📈 PYQ Analysis (2023–2026) — ${exam.name}</span><span style="font-size:11px;">Cutoff: ${exam.cutoff}</span></div>
@@ -2528,7 +2631,8 @@ function renderMainContent() {
     const subs = STATE.selectedSubjectId === "ALL" ? exam.subjects : exam.subjects.filter(s=>s.id===STATE.selectedSubjectId);
     subs.forEach(s => {
       html += `<div style="font-weight:800;font-size:13.5px;margin:10px 0 6px;color:#0369a1;">📚 ${s.name} — 30 Tests × ${s.qCount}Q</div>`;
-      for (let i = 1; i <= 30; i++) html += renderTestCard(exam, { id: `${exam.id}_sec_${s.id}_${i}`, type: "sectional", subjectId: s.id, title: `${s.name} — Sectional Test #${i}`, qCount: s.qCount, durationMin: Math.max(15, Math.round(s.qCount * 0.9)) });
+      const secDur = s.sectionalMin || Math.max(15, Math.round(s.qCount * 0.9));
+      for (let i = 1; i <= 30; i++) html += renderTestCard(exam, { id: `${exam.id}_sec_${s.id}_${i}`, type: "sectional", subjectId: s.id, title: `${s.name} — Sectional Test #${i}`, qCount: s.qCount, durationMin: secDur });
     });
   } else if (STATE.activeTab === "chapter") {
     const activeSub = STATE.selectedSubjectId === "ALL" ? exam.subjects[0] : (exam.subjects.find(s=>s.id===STATE.selectedSubjectId) || exam.subjects[0]);
@@ -2556,6 +2660,66 @@ function renderMyAttemptsTab(el) {
 }
 
 function startTestById(testId, isReattempt) { const t = TEST_REGISTRY[testId]; if (!t) { renderMainContent(); return; } startTest(t, isReattempt); }
+function persistActiveTestSnapshot() {
+  if (!ACTIVE_TEST || !STATE.user) { safeRemove("ep_active_cbt_v8"); return; }
+  const snap = {
+    user_id: STATE.user.user_id,
+    attempt_id: ACTIVE_TEST.attempt_id,
+    attempt_number: ACTIVE_TEST.attempt_number,
+    is_reattempt: ACTIVE_TEST.is_reattempt,
+    examId: ACTIVE_TEST.exam.id,
+    testObj: ACTIVE_TEST.testObj,
+    questions: ACTIVE_TEST.questions,
+    currIdx: ACTIVE_TEST.currIdx,
+    answers: ACTIVE_TEST.answers,
+    visited: ACTIVE_TEST.visited,
+    review: ACTIVE_TEST.review,
+    timeLeftSec: ACTIVE_TEST.timeLeftSec,
+    totalSec: ACTIVE_TEST.totalSec,
+    paused: ACTIVE_TEST.paused,
+    savedAt: Date.now()
+  };
+  safeSet("ep_active_cbt_v8", JSON.stringify(snap));
+}
+
+function restoreActiveTestIfSaved() {
+  if (!STATE.user) return false;
+  const raw = safeGet("ep_active_cbt_v8", "");
+  if (!raw) return false;
+  try {
+    const snap = JSON.parse(raw);
+    if (!snap || snap.user_id !== STATE.user.user_id || !Array.isArray(snap.questions) || !snap.questions.length) return false;
+    const exam = EXAMS.find(e => e.id === snap.examId) || getCurrentExam();
+    // Deduct wall-clock elapsed time while app was closed (if not paused)
+    const awaySec = snap.paused ? 0 : Math.max(0, Math.floor((Date.now() - (snap.savedAt || Date.now())) / 1000));
+    const remTime = Math.max(1, (snap.timeLeftSec || 60) - awaySec);
+    ACTIVE_TEST = {
+      attempt_id: snap.attempt_id,
+      attempt_number: snap.attempt_number,
+      is_reattempt: !!snap.is_reattempt,
+      exam,
+      testObj: snap.testObj,
+      questions: snap.questions,
+      currIdx: Math.min(snap.currIdx || 0, snap.questions.length - 1),
+      answers: snap.answers || {},
+      visited: snap.visited || { 0: true },
+      review: snap.review || {},
+      timeLeftSec: remTime,
+      totalSec: snap.totalSec || (snap.testObj.durationMin * 60),
+      paused: !!snap.paused,
+      timerHandle: null
+    };
+    document.getElementById("cbtTestTitle").textContent = ACTIVE_TEST.testObj.title;
+    document.getElementById("cbtTestSub").textContent = `${exam.name} • Attempt #${ACTIVE_TEST.attempt_number} (Resumed)`;
+    document.getElementById("cbtMarksInfo").textContent = `+${exam.posMarks} / -${exam.negMarks}`;
+    document.getElementById("cbtOverlay").classList.remove("hidden");
+    renderCurrentQuestion();
+    startCbtTimer();
+    showToast("▶ Test resumed from where you left off!");
+    return true;
+  } catch (e) { return false; }
+}
+
 function startTest(testObj, isReattempt = false, customQuestions = null) {
   try {
     const exam = getCurrentExam();
@@ -2568,6 +2732,7 @@ function startTest(testObj, isReattempt = false, customQuestions = null) {
     }
     const prevAttempts = getTestAttempts(testObj.id).length;
     ACTIVE_TEST = { attempt_id: "att_" + Date.now(), attempt_number: prevAttempts + 1, is_reattempt: isReattempt, exam, testObj, questions, currIdx: 0, answers: {}, visited: { 0: true }, review: {}, timeLeftSec: testObj.durationMin * 60, totalSec: testObj.durationMin * 60, paused: false, timerHandle: null };
+    persistActiveTestSnapshot();
     document.getElementById("cbtTestTitle").textContent = testObj.title;
     document.getElementById("cbtTestSub").textContent = `${exam.name} • Attempt #${ACTIVE_TEST.attempt_number}`;
     document.getElementById("cbtMarksInfo").textContent = `+${exam.posMarks} / -${exam.negMarks}`;
@@ -2581,7 +2746,7 @@ function startCbtTimer() {
   clearInterval(ACTIVE_TEST.timerHandle);
   const update = () => { const m = Math.floor(ACTIVE_TEST.timeLeftSec/60), s = ACTIVE_TEST.timeLeftSec%60; document.getElementById("cbtTimer").textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
   update();
-  ACTIVE_TEST.timerHandle = setInterval(() => { if (ACTIVE_TEST.paused) return; ACTIVE_TEST.timeLeftSec--; update(); if (ACTIVE_TEST.timeLeftSec <= 0) { clearInterval(ACTIVE_TEST.timerHandle); submitTestFinal(); } }, 1000);
+  ACTIVE_TEST.timerHandle = setInterval(() => { if (ACTIVE_TEST.paused) return; ACTIVE_TEST.timeLeftSec--; update(); persistActiveTestSnapshot(); if (ACTIVE_TEST.timeLeftSec <= 0) { clearInterval(ACTIVE_TEST.timerHandle); submitTestFinal(); } }, 1000);
 }
 function renderCbtSections() {
   const uniqueSubs = [...new Set(ACTIVE_TEST.questions.map(q => q.subjectName))];
@@ -2606,13 +2771,13 @@ function renderCurrentQuestion() {
     <div class="q-text">${text}</div>
     ${opts.map((o, i) => `<div class="opt-item ${sel === i ? 'selected' : ''}" onclick="selectOption(${i})"><div class="opt-letter">${letters[i]}</div><div>${o}</div></div>`).join("")}`;
 }
-function selectOption(i) { ACTIVE_TEST.answers[ACTIVE_TEST.currIdx] = i; renderCurrentQuestion(); }
-function clearCurrentAnswer() { delete ACTIVE_TEST.answers[ACTIVE_TEST.currIdx]; renderCurrentQuestion(); }
-function prevQuestion() { if (ACTIVE_TEST.currIdx > 0) { ACTIVE_TEST.currIdx--; renderCurrentQuestion(); } else { showToast("ℹ️ Aap pehle question (Q.1) par hain"); } }
-function saveAndNext() { if (ACTIVE_TEST.currIdx < ACTIVE_TEST.questions.length - 1) { ACTIVE_TEST.currIdx++; renderCurrentQuestion(); } else confirmSubmitTest(); }
+function selectOption(i) { ACTIVE_TEST.answers[ACTIVE_TEST.currIdx] = i; persistActiveTestSnapshot(); renderCurrentQuestion(); }
+function clearCurrentAnswer() { delete ACTIVE_TEST.answers[ACTIVE_TEST.currIdx]; persistActiveTestSnapshot(); renderCurrentQuestion(); }
+function prevQuestion() { if (ACTIVE_TEST.currIdx > 0) { ACTIVE_TEST.currIdx--; persistActiveTestSnapshot(); renderCurrentQuestion(); } else { showToast("ℹ️ Aap pehle question (Q.1) par hain"); } }
+function saveAndNext() { if (ACTIVE_TEST.currIdx < ACTIVE_TEST.questions.length - 1) { ACTIVE_TEST.currIdx++; persistActiveTestSnapshot(); renderCurrentQuestion(); } else confirmSubmitTest(); }
 function markForReviewNext() { ACTIVE_TEST.review[ACTIVE_TEST.currIdx] = true; saveAndNext(); }
-function jumpToQ(i) { ACTIVE_TEST.currIdx = i; closeModal(); renderCurrentQuestion(); }
-function pauseTest() { ACTIVE_TEST.paused = true; openModal(`<h3 style="margin-bottom:8px;">⏸ Test Paused</h3><p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Solutions unlock only after Final Submit.</p><button class="btn btn-primary" onclick="ACTIVE_TEST.paused=false;closeModal();">▶ Resume Test</button><button class="btn btn-danger" style="margin-top:8px;" onclick="submitTestFinal()">Finish & Submit</button>`); }
+function jumpToQ(i) { ACTIVE_TEST.currIdx = i; persistActiveTestSnapshot(); closeModal(); renderCurrentQuestion(); }
+function pauseTest() { ACTIVE_TEST.paused = true; persistActiveTestSnapshot(); openModal(`<h3 style="margin-bottom:8px;">⏸ Test Paused</h3><p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Solutions unlock only after Final Submit.</p><button class="btn btn-primary" onclick="ACTIVE_TEST.paused=false;closeModal();">▶ Resume Test</button><button class="btn btn-danger" style="margin-top:8px;" onclick="submitTestFinal()">Finish & Submit</button>`); }
 function openPalette() {
   const qs = ACTIVE_TEST.questions;
   const dots = qs.map((_, i) => {
@@ -2645,7 +2810,7 @@ function submitTestFinal() {
   const pctScore = maxScore > 0 ? (rawScore / maxScore) * 100 : 0;
   const rec = { attempt_id: ACTIVE_TEST.attempt_id, user_id: STATE.user.user_id, test_id: testObj.id, test_title: testObj.title, exam_id: exam.id, exam_name: exam.name, attempt_number: ACTIVE_TEST.attempt_number, is_reattempt: ACTIVE_TEST.is_reattempt, score: rawScore, max_score: maxScore, correct, wrong, skipped, accuracy, elapsed_sec: elapsed, time_taken: `${Math.floor(elapsed/60)}m ${elapsed%60}s`, rank: Math.max(1, Math.round((100 - Math.max(0, pctScore)) * 42) + 1), percentile: Math.min(99.9, Math.max(12.5, Number((pctScore * 0.98 + 1.5).toFixed(1)))), passed: pctScore >= 60, date: new Date().toLocaleString("en-IN"), chapterStats, questions, answers };
   STATE.attempts.push(rec); saveState(); syncAttemptToSupabase(rec);
-  ACTIVE_TEST = null; document.getElementById("cbtOverlay").classList.add("hidden"); renderMainContent(); openResultModal(rec.attempt_id);
+  safeRemove("ep_active_cbt_v8"); ACTIVE_TEST = null; document.getElementById("cbtOverlay").classList.add("hidden"); renderMainContent(); openResultModal(rec.attempt_id);
 }
 
 function openResultModal(attemptId) {
@@ -2791,7 +2956,7 @@ function openCloudConfigModal() {
     <label class="field-label">Supabase Anon Key</label>
     <input id="sbKeyIn" class="input-box" style="margin-bottom:10px;" value="${CLOUD.supabaseKey}" placeholder="eyJhbGciOi...">
     <button class="btn btn-success" onclick="CLOUD.supabaseUrl=document.getElementById('sbUrlIn').value.trim();CLOUD.supabaseKey=document.getElementById('sbKeyIn').value.trim();safeSet('ep10_cloud',JSON.stringify(CLOUD));updateOnlinePill();showToast('☁️ Cloud config saved!');closeModal();">Save Cloud Config</button>
-    <button class="btn btn-outline" style="margin-top:8px;" onclick="if(confirm('Reset zero-repeat registry?')){GLOBAL_USED_FP.clear();safeRemove('ep13_used_fp');showToast('Repeat registry cleared');}">Reset Zero-Repeat Registry (${GLOBAL_USED_FP.size})</button>`);
+    <button class="btn btn-outline" style="margin-top:8px;" onclick="if(confirm('Reset zero-repeat registry?')){GLOBAL_USED_FP.clear();safeRemove('ep14_used_fp');showToast('Repeat registry cleared');}">Reset Zero-Repeat Registry (${GLOBAL_USED_FP.size})</button>`);
 }
 function openModal(html) { document.getElementById("modalSheet").innerHTML = html; document.getElementById("modalBg").classList.remove("hidden"); }
 function closeModal() { document.getElementById("modalBg").classList.add("hidden"); }
