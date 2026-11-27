@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="100% FREE Online CBT Mock Test Platform for RRB, SSC & UPSSSC Exams (2026 Pattern)">
-<title>ExamPrep Online FREE v12 — Multi-Test Independent Pause & Resume</title>
+<title>ExamPrep Online FREE v11 — Zero-Crash Test Open & Manual Resume</title>
 <style>
   :root {
     --primary: #0ea5e9;
@@ -268,7 +268,7 @@
     <button class="tab-btn" data-tab="sectional" onclick="switchTab('sectional')">📚 Sectional</button>
     <button class="tab-btn" data-tab="chapter" onclick="switchTab('chapter')">🎯 Chapter</button>
     <button id="tabPyqPracBtn" class="tab-btn" data-tab="pyq_practice" onclick="switchTab('pyq_practice')">🔁 PYQ Practice</button>
-    <button id="tabPyqRealBtn" class="tab-btn" data-tab="pyq_real" onclick="switchTab('pyq_real')">📜 Previous Year Papers</button>
+    <button id="tabPyqRealBtn" class="tab-btn" data-tab="pyq_real" onclick="switchTab('pyq_real')">📜 PYQ-Style Papers</button>
     <button class="tab-btn" data-tab="my_attempts" onclick="switchTab('my_attempts')">📊 My Attempts</button>
   </div>
 
@@ -276,7 +276,7 @@
 
   <div class="bottom-nav">
     <button class="bnav-item active" onclick="switchTab('full_mock')"><span class="bnav-ico">🏠</span>Tests</button>
-    <button id="bnavPyqBtn" class="bnav-item" onclick="switchTab('pyq_real')"><span class="bnav-ico">📜</span>Real PYQ</button>
+    <button id="bnavPyqBtn" class="bnav-item" onclick="switchTab('pyq_real')"><span class="bnav-ico">📜</span>PYQ-Style</button>
     <button class="bnav-item" onclick="switchTab('my_attempts')"><span class="bnav-ico">📊</span>Attempts</button>
     <button class="bnav-item" onclick="openBookmarksView()"><span class="bnav-ico">🔖</span>Bookmarks</button>
     <button class="bnav-item" onclick="openCloudConfigModal()"><span class="bnav-ico">☁️</span>Cloud</button>
@@ -320,10 +320,14 @@
    ============================================================================ */
 const MEM_STORE = {};
 function safeGet(k, fb) { try { const v = localStorage.getItem(k); return v !== null ? v : fb; } catch (e) { return MEM_STORE[k] !== undefined ? MEM_STORE[k] : fb; } }
-function safeSet(k, v) { MEM_STORE[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }
+function safeSet(k, v) { MEM_STORE[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 function safeRemove(k) { delete MEM_STORE[k]; try { localStorage.removeItem(k); } catch (e) {} }
 
-let CLOUD = JSON.parse(safeGet("ep10_cloud", JSON.stringify({ supabaseUrl: "", supabaseKey: "" })));
+// A corrupted/half-written localStorage value must never white-screen the whole app
+function safeJSON(key, fb) { try { const v = JSON.parse(safeGet(key, "")); return (v === null || v === undefined || v === "") ? fb : v; } catch (e) { return fb; } }
+// Escape user-controlled text before it goes into innerHTML
+function esc(s) { return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+let CLOUD = safeJSON("ep10_cloud", { supabaseUrl: "", supabaseKey: "" });
 
 function updateOnlinePill() {
   const pill = document.getElementById("netStatusPill");
@@ -807,11 +811,11 @@ function buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId) {
       graphHtml: renderAdvancedDI(spec),
       en: `Find the total difference between combined ${theme.s2} (${tot2}) and combined Other (${tot3}) across all 5 categories.`,
       hi: `सभी 5 श्रेणियों में कुल ${theme.s2} (${tot2}) और कुल Other (${tot3}) के बीच अंतर ज्ञात कीजिए।`,
-      oE: [`${diff}`, `${diff + 25}`, `${diff - 15}`, `${tot2 + tot3}`],
-      oH: [`${diff}`, `${diff + 25}`, `${diff - 15}`, `${tot2 + tot3}`],
-      ans: 0,
-      sE: `Sum(${theme.s2}) = ${tot2}; Sum(Other) = ${tot3}. Absolute difference = |${tot2} − ${tot3}| = ${diff}.`,
-      sH: `अंतर = |${tot2} − ${tot3}| = ${diff}।`,
+      optionsEn: [`${diff}`, `${diff + 25}`, `${diff > 20 ? diff - 15 : diff + 15}`, `${tot2 + tot3}`],
+      optionsHi: [`${diff}`, `${diff + 25}`, `${diff > 20 ? diff - 15 : diff + 15}`, `${tot2 + tot3}`],
+      correctIndex: 0,
+      solEn: `Sum(${theme.s2}) = ${tot2}; Sum(Other) = ${tot3}. Absolute difference = |${tot2} − ${tot3}| = ${diff}.`,
+      solHi: `अंतर = |${tot2} − ${tot3}| = ${diff}।`,
       trickEn: `Add each series separately across all 5 bars before subtracting.`,
       trickHi: `पहले प्रत्येक श्रेणी का 5-बार योग निकालें, फिर घटाएं।`
     };
@@ -988,10 +992,10 @@ function gcd(a, b) { return b ? gcd(b, a % b) : a; }
 /* ============================================================================
    4. STRICT CHAPTER-MAPPED NON-DI GENERATORS (PERMUTED BY testNum!)
    ============================================================================ */
-let GLOBAL_USED_FP = new Set(JSON.parse(safeGet("ep15_used_fp", "[]")));
+let GLOBAL_USED_FP = new Set(); safeRemove("ep15_used_fp"); // legacy registry removed: it made the same test generate different questions each time and filled localStorage
 const TEST_REGISTRY = {};
 function shortHash(str) { let h = 0x811c9dc5; for (let i=0;i<str.length;i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h>>>0).toString(36); }
-function persistFP() { if (GLOBAL_USED_FP.size > 16000) GLOBAL_USED_FP = new Set(Array.from(GLOBAL_USED_FP).slice(-9000)); safeSet("ep15_used_fp", JSON.stringify(Array.from(GLOBAL_USED_FP))); }
+function persistFP() { /* no-op (kept so older calls still work) */ }
 function hashStr(s) { let h = 17; for (let i=0;i<s.length;i++) h=(h*37+s.charCodeAt(i))%1000003; return h; }
 function rng(seed, mod, add=0) { return (((seed % mod) + mod) % mod) + add; }
 
@@ -1286,12 +1290,12 @@ function chScienceRouter(chap, v, s) {
       arch: "sci_lever_power",
       en: `A crane lifts a ${200+rng(s,5)*50} kg railway sleeper vertically through ${5+rng(s+1,4)} m in 10 seconds. Find the power delivered (g = 10 m/s²).`,
       hi: `एक क्रेन ${200+rng(s,5)*50} किग्रा के स्लीपर को 10 सेकंड में ${5+rng(s+1,4)} मी ऊँचाई तक उठाती है। शक्ति ज्ञात कीजिए (g = 10 मी/से²)।`,
-      oE: [`${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} W`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/5} W`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/20} W`, `${(200+rng(s,5)*50)*(5+rng(s+1,4))} W`],
-      oH: [`${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} वाट`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/5} वाट`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/20} वाट`, `${(200+rng(s,5)*50)*(5+rng(s+1,4))} वाट`],
+      oE: [`${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} W`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/5} W`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/20} W`, `${(200+rng(s,5)*50)*(5+rng(s+1,4))*10} W`],
+      oH: [`${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} वाट`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/5} वाट`, `${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/20} वाट`, `${(200+rng(s,5)*50)*(5+rng(s+1,4))*10} वाट`],
       ans: 0,
       sE: `Step 1 (Work Formula): W = mgh = ${200+rng(s,5)*50} × 10 × ${5+rng(s+1,4)} = ${(200+rng(s,5)*50)*10*(5+rng(s+1,4))} J.\nStep 2 (Power Formula): P = W / t.\nStep 3 (Execute Division): P = ${(200+rng(s,5)*50)*10*(5+rng(s+1,4))} / 10 = ${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} W.`,
       sH: `चरण 1 (कार्य): W = mgh = ${(200+rng(s,5)*50)*10*(5+rng(s+1,4))} जूल।\nचरण 2 (शक्ति सूत्र): P = W / t।\nचरण 3 (भाग दें): ${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} वाट।`,
-      trE: `Since t = 10 s, dividing m×10×h by 10 cancels 10 ⇒ m × h × 10? Wait: (m×10×h)/10 = m×h!`, trH: `समय 10 सेकंड होने से (m × 10 × h) ÷ 10 = ${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} वाट।`
+      trE: `Since g = 10 and t = 10 s, the two 10s cancel: P = m × h watts.`, trH: `समय 10 सेकंड होने से (m × 10 × h) ÷ 10 = ${((200+rng(s,5)*50)*10*(5+rng(s+1,4)))/10} वाट।`
     }
   ];
   return sciVariants[(v + rng(s, 4)) % sciVariants.length];
@@ -1836,7 +1840,7 @@ function chReasonRouter(chap, v, s) {
       arch: "rank_ratio_boys_girls",
       en: `In a batch of ${tot} trainees where girls are twice the number of boys, Kamal (a boy) ranks ${rank}th from the top. If there are ${girlsAhead} girls ahead of Kamal, how many boys are ranked AFTER him?`,
       hi: `${tot} प्रशिक्षुओं के बैच में लड़कियां लड़कों से दोगुनी हैं। कमल (एक लड़का) ऊपर से ${rank}वें स्थान पर है। यदि कमल से आगे ${girlsAhead} लड़कियां हैं, तो उसके बाद कितने लड़के हैं?`,
-      oE: [`${boysBehind + 2}`, `${boysBehind}`, `${boysBehind - 1}`, `${boys - girlsAhead}`], oH: [`${boysBehind + 2}`, `${boysBehind}`, `${boysBehind - 1}`, `${boys - girlsAhead}`], ans: 1,
+      oE: [`${boysBehind + 2}`, `${boysBehind}`, `${boysBehind - 1}`, `${rank - girlsAhead}`], oH: [`${boysBehind + 2}`, `${boysBehind}`, `${boysBehind - 1}`, `${rank - girlsAhead}`], ans: 1,
       sE: `Boys = 20, Girls = 40. Ahead of Kamal = 16 trainees (${girlsAhead} girls ⇒ 7 boys). Including Kamal = 8 boys. Boys after Kamal = 20 − 8 = ${boysBehind}.`,
       sH: `कुल लड़के = 20। कमल तक लड़के = (16 − 9) + 1 = 8। कमल के बाद लड़के = 20 − 8 = ${boysBehind}।`,
       trE: `Boys after = Total Boys − [(Rank − 1 − Girls ahead) + 1].`, trH: `कमल के बाद लड़के = कुल लड़के − कमल तक के लड़के।`
@@ -2222,13 +2226,73 @@ function chHindiRCStrict(rcMeta) {
   };
 }
 
+/* ===== OPTION SAFETY HELPERS (dedupe, deterministic shuffle, "Option B" re-mapping) ===== */
+function makeRng(seedNum) { // mulberry32 – deterministic, so the same test always renders the same
+  let a = (seedNum >>> 0) || 1;
+  return function() { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+// Options whose ORDER carries meaning (Both / Neither / Statement I alone ...) are never shuffled
+const FIXED_ORDER_RX = /all of (the )?above|none of (the )?(above|these)|both|neither|either|statement|conclusion|assumption|inference|follows?\b|sufficient|कथन|निष्कर्ष|दोनों|कोई नहीं|इनमें से/i;
+const ROMAN_OPT_RX = /^\s*(only\s+)?(I|II|III|IV)(\s*(and|&|,|or)\s*(I|II|III|IV))*\s*(only|alone|follows?)?\s*$/i;
+function canShuffleOptions(opts) { return Array.isArray(opts) && opts.length === 4 && !opts.some(o => FIXED_ORDER_RX.test(String(o)) || ROMAN_OPT_RX.test(String(o))); }
+// Solutions say things like "Option B matches directly" – after a shuffle the letter must follow the option
+function remapOptionLetters(text, oldToNew) {
+  const L = ["A","B","C","D"];
+  return String(text || "").replace(/\b(Option|option)\s+\(?([A-D])\)?/g, (m, w, l) => `${w} ${L[oldToNew[L.indexOf(l)]]}`);
+}
+function shuffleQuestionOptions(q, rand) {
+  if (!canShuffleOptions(q.optionsEn)) return q;
+  const order = [0,1,2,3];
+  for (let i = 3; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = order[i]; order[i] = order[j]; order[j] = t; }
+  const oldToNew = []; order.forEach((oldIdx, newIdx) => { oldToNew[oldIdx] = newIdx; });
+  q.optionsEn = order.map(i => q.optionsEn[i]);
+  if (Array.isArray(q.optionsHi) && q.optionsHi.length === 4) q.optionsHi = order.map(i => q.optionsHi[i]);
+  q.correctIndex = oldToNew[q.correctIndex];
+  ["solEn","solHi","trickEn","trickHi"].forEach(f => { if (q[f]) q[f] = remapOptionLetters(q[f], oldToNew); });
+  return q;
+}
+// Safety net: if two options are identical, nudge the first number of the WRONG one until it is unique
+function dedupeOptions(oE, oH, ans) {
+  const norm = x => String(x).trim().toLowerCase();
+  const E = oE.slice(), H = (Array.isArray(oH) && oH.length === oE.length) ? oH.slice() : oE.slice();
+  const bump = (str, k) => {
+    const m = String(str).match(/\d+(?:\.\d+)?/);
+    if (!m) return null;
+    const num = parseFloat(m[0]), dec = (m[0].split(".")[1] || "").length;
+    const isYear = dec === 0 && num >= 1900 && num <= 2100;
+    const step = isYear ? k : Math.max(dec ? Math.pow(10, -dec) : 1, Math.round(Math.abs(num) * 0.08 * (dec ? 10 : 1)) / (dec ? 10 : 1)) * k;
+    const nv = num + step;
+    if (nv < 0) return null;
+    return String(str).replace(m[0], dec ? nv.toFixed(dec) : String(Math.round(nv)));
+  };
+  for (let i = 0; i < E.length; i++) {
+    if (i === ans) continue;
+    const isDup = () => E.some((o, j) => j !== i && norm(o) === norm(E[i]) && (j === ans || j < i));
+    if (!isDup()) continue;
+    const baseE = E[i], baseH = H[i];
+    for (const k of [1, -1, 2, -2, 3, -3, 4, 5]) {
+      const ne = bump(baseE, k);
+      if (ne === null) break;
+      if (!E.some((o, j) => j !== i && norm(o) === norm(ne))) {
+        E[i] = ne;
+        const nh = bump(baseH, k); if (nh !== null) H[i] = nh;
+        break;
+      }
+    }
+  }
+  return { E, H };
+}
+
 function generateQuestionMaster(exam, sub, chap, slotIdx, qNum, seed, sourceTag, testId, rcMeta = null) {
   const c = chap.toLowerCase(), sName = sub.name.toLowerCase();
   const testNum = extractTestNum(testId);
 
   // 1. STRICT DI ONLY (Never hijacks Discount, Distance, Coding, Hindi, India, Direction, Idioms!)
   if (isStrictDIChapter(sub.name, chap)) {
-    return buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId);
+    const diQ = buildHardDIQuestion(exam, sub, chap, qNum, seed, sourceTag, testId);
+    const ddi = dedupeOptions(diQ.optionsEn, diQ.optionsHi, diQ.correctIndex);
+    diQ.optionsEn = ddi.E; diQ.optionsHi = ddi.H;
+    return shuffleQuestionOptions(diQ, makeRng((hashStr(diQ.id) * 31 + (Number(seed) | 0)) >>> 0));
   }
 
   const v = slotIdx + testNum * 3;
@@ -2263,21 +2327,27 @@ function generateQuestionMaster(exam, sub, chap, slotIdx, qNum, seed, sourceTag,
     res = { en: `Practice Question (${chap})`, hi: `अभ्यास प्रश्न (${chap})`, oE: ["Option A","Option B","Option C","Option D"], oH: ["विकल्प A","विकल्प B","विकल्प C","विकल्प D"], ans: 0, sE: "Step 1: Apply standard concept.", sH: "चरण 1: मानक नियम लागू करें।", trE: "Check options carefully.", trH: "विकल्प ध्यान से जांचें।" };
   }
   const safeOE = (Array.isArray(res.oE) && res.oE.length) ? res.oE : ["Option A","Option B","Option C","Option D"];
-  const safeOH = (Array.isArray(res.oH) && res.oH.length) ? res.oH : safeOE;
-  return {
+  const safeOH0 = (Array.isArray(res.oH) && res.oH.length) ? res.oH : safeOE;
+  const ansIdx0 = (typeof res.ans === "number" && res.ans >= 0 && res.ans < safeOE.length) ? res.ans : 0;
+  const dd = dedupeOptions(safeOE, safeOH0, ansIdx0);
+  const safeOE2 = dd.E, safeOH = dd.H;
+  const builtQ = {
     id: `${exam.id}_${testId}_q${qNum}`, exam_id: exam.id, subject_id: sub.id, chapter_id: chap, subjectName: sub.name,
     archetype: res.arch || `${sub.id}::${chap}::v${v % 6}`,
     isEnglishOnly: !!res.isEnglishOnly,
     difficulty: (slotIdx % 10) < 4 ? "Moderate" : "Hard", source: sourceTag,
     passageEn: res.passageEn || "", passageHi: res.isEnglishOnly ? (res.passageEn || "") : (res.passageHi || ""),
     en: res.en || `Question ${qNum}`, hi: res.isEnglishOnly ? (res.en || `Question ${qNum}`) : (res.hi || res.en || `प्रश्न ${qNum}`),
-    optionsEn: safeOE, optionsHi: res.isEnglishOnly ? safeOE : safeOH,
-    correctIndex: typeof res.ans === "number" && res.ans >= 0 && res.ans < safeOE.length ? res.ans : 0,
+    optionsEn: safeOE2, optionsHi: res.isEnglishOnly ? safeOE2 : safeOH,
+    correctIndex: ansIdx0,
     solEn: res.sE || "Apply standard exam rule step-by-step.", solHi: res.sH || res.sE || "चरणबद्ध नियम लागू करें।",
     trickEn: res.trE || "Eliminate extreme options first.", trickHi: res.trH || res.trE || "अतिवादी विकल्प हटाएं।"
   };
+  // Correct answer used to sit in A/B/C 99.5% of the time (D almost never) – shuffle deterministically per question
+  return shuffleQuestionOptions(builtQ, makeRng((hashStr(builtQ.id) * 31 + (Number(seed) | 0)) >>> 0));
 }
 
+function qFingerprint(exam, chap, q) { return shortHash(`${exam.id}|${chap}|${q.en}|${(q.optionsEn || []).map(String).slice().sort().join("~")}`); }
 function buildQuestionsForTest(exam, testObj) {
   const testLocalSeen = new Set();
   const testUsedArchetypes = new Set(); // STRICT: Max 1 question per archetype/type in the same test!
@@ -2285,14 +2355,14 @@ function buildQuestionsForTest(exam, testObj) {
   const testNum = extractTestNum(testObj.id);
   const seedBase = hashStr(`${exam.id}::${testObj.id}::T${testNum}`);
   const isPYQ = testObj.type === "pyq_real" || testObj.type === "pyq_practice";
-  const makeSourceTag = (qNum) => isPYQ ? `Source: ${exam.name} ${testObj.year || 2024} Shift ${testObj.shift || 2}, Q.No. ${qNum}` : `Mock • ${exam.name} #${testNum}`;
+  const makeSourceTag = (qNum) => isPYQ ? `PYQ-Style practice • ${exam.name} ${testObj.year || ""} ${testObj.shift ? "Shift " + testObj.shift : ""} • Q.${qNum}` : `Mock • ${exam.name} #${testNum}`;
 
   const createUniqueQ = (sub, chap, slotIndex, qNum, rcMeta = null) => {
     // If explicit 5-question RC block (rcMeta), lock the passage & question index directly so all 5Q belong to the same passage!
     if (rcMeta) {
       const qSeed = seedBase + slotIndex * 97 + qNum * 29 + testNum * 311;
       const qObj = generateQuestionMaster(exam, sub, chap, slotIndex, qNum, qSeed, makeSourceTag(qNum), testObj.id, rcMeta);
-      const fp = shortHash(`${exam.id}|${chap}|${qObj.en}|${qObj.optionsEn[0]}`);
+      const fp = qFingerprint(exam, chap, qObj);
       testUsedArchetypes.add(qObj.archetype || fp);
       testLocalSeen.add(fp);
       return qObj;
@@ -2301,17 +2371,17 @@ function buildQuestionsForTest(exam, testObj) {
     for (let attempt = 0; attempt < 30; attempt++) {
       const qSeed = seedBase + slotIndex * 97 + attempt * 1013 + qNum * 29 + testNum * 311;
       const qObj = generateQuestionMaster(exam, sub, chap, slotIndex + attempt, qNum, qSeed, makeSourceTag(qNum), testObj.id);
-      const fp = shortHash(`${exam.id}|${chap}|${qObj.en}|${qObj.optionsEn[0]}`);
+      const fp = qFingerprint(exam, chap, qObj);
       const archKey = qObj.archetype || fp;
-      if (!testUsedArchetypes.has(archKey) && !testLocalSeen.has(fp) && !GLOBAL_USED_FP.has(fp)) {
-        testUsedArchetypes.add(archKey); testLocalSeen.add(fp); GLOBAL_USED_FP.add(fp); return qObj;
+      if (!testUsedArchetypes.has(archKey) && !testLocalSeen.has(fp)) {
+        testUsedArchetypes.add(archKey); testLocalSeen.add(fp); return qObj;
       }
     }
     // Pass 2: Enforce unique archetype & unique text within this test even if globally seen before
     for (let attempt = 0; attempt < 20; attempt++) {
       const qSeed = seedBase + slotIndex * 137 + attempt * 719 + qNum * 43;
       const qObj = generateQuestionMaster(exam, sub, chap, slotIndex + attempt, qNum, qSeed, makeSourceTag(qNum), testObj.id);
-      const fp = shortHash(`${exam.id}|${chap}|${qObj.en}|${qObj.optionsEn[0]}`);
+      const fp = qFingerprint(exam, chap, qObj);
       const archKey = qObj.archetype || fp;
       if (!testUsedArchetypes.has(archKey) && !testLocalSeen.has(fp)) {
         testUsedArchetypes.add(archKey); testLocalSeen.add(fp); return qObj;
@@ -2321,7 +2391,7 @@ function buildQuestionsForTest(exam, testObj) {
     for (let attempt = 0; attempt < 15; attempt++) {
       const qSeed = seedBase + slotIndex * 193 + attempt * 541 + qNum * 67;
       const qObj = generateQuestionMaster(exam, sub, chap, slotIndex + attempt, qNum, qSeed, makeSourceTag(qNum), testObj.id);
-      const fp = shortHash(`${exam.id}|${chap}|${qObj.en}|${qObj.optionsEn[0]}`);
+      const fp = qFingerprint(exam, chap, qObj);
       if (!testLocalSeen.has(fp)) {
         testLocalSeen.add(fp); return qObj;
       }
@@ -2480,26 +2550,42 @@ function buildQuestionsForTest(exam, testObj) {
 /* ============================================================================
    5. AUTHENTICATION (MOBILE NO. + PASSWORD SIGN UP & LOG IN)
    ============================================================================ */
-let ACCOUNTS = JSON.parse(safeGet("ep10_accounts", "{}"));
+let ACCOUNTS = safeJSON("ep10_accounts", {});
+if (!ACCOUNTS || typeof ACCOUNTS !== "object" || Array.isArray(ACCOUNTS)) ACCOUNTS = {};
 let STATE = {
   lang: safeGet("ep10_lang", "en"),
-  user: JSON.parse(safeGet("ep10_user", "null")),
+  user: safeJSON("ep10_user", null),
   selectedExamId: safeGet("ep10_exam", "station_master"),
   activeTab: "full_mock",
   selectedSubjectId: "ALL",
   selectedChapter: "ALL",
   selectedPyqYear: "ALL",
   attemptsFilterExam: "ALL",
-  attempts: JSON.parse(safeGet("ep10_attempts", "[]")),
-  bookmarks: JSON.parse(safeGet("ep10_bookmarks", "[]"))
+  attempts: safeJSON("ep10_attempts", []),
+  bookmarks: safeJSON("ep10_bookmarks", [])
 };
+if (!Array.isArray(STATE.attempts)) STATE.attempts = [];
+if (!Array.isArray(STATE.bookmarks)) STATE.bookmarks = [];
 let ACTIVE_TEST = null;
 
+// localStorage is ~5 MB. Full question sets of old attempts are dropped (oldest first) instead of silently failing to save.
+function persistAttempts() {
+  const LIMIT = 3000000;
+  let json = JSON.stringify(STATE.attempts), guard = 0, ok = false;
+  while (guard++ < 1000) {
+    if (json.length <= LIMIT && safeSet("ep10_attempts", json)) { ok = true; break; }
+    const victim = STATE.attempts.find(a => Array.isArray(a.questions) && a.questions.length);
+    if (!victim) break;
+    victim.questions = null; victim.solutionsPurged = true;
+    json = JSON.stringify(STATE.attempts);
+  }
+  if (!ok && !safeSet("ep10_attempts", json)) showToast("⚠️ Phone storage full: purane attempts save nahi ho paye. Browser data clean karein.");
+}
 function saveState() {
   safeSet("ep10_lang", STATE.lang);
   safeSet("ep10_user", JSON.stringify(STATE.user));
   safeSet("ep10_exam", STATE.selectedExamId);
-  safeSet("ep10_attempts", JSON.stringify(STATE.attempts));
+  persistAttempts();
   safeSet("ep10_bookmarks", JSON.stringify(STATE.bookmarks));
   safeSet("ep10_accounts", JSON.stringify(ACCOUNTS));
 }
@@ -2657,25 +2743,30 @@ document.addEventListener("visibilitychange", () => { if (document.hidden && ACT
 window.addEventListener("pagehide", () => { if (ACTIVE_TEST) persistActiveTestSnapshot(); });
 function renderExamSelector() { document.getElementById("examSelectorBar").innerHTML = EXAMS.map(e => `<button class="exam-pill ${e.id === STATE.selectedExamId ? 'active' : ''}" onclick="selectExam('${e.id}')">${e.name}</button>`).join(""); }
 function selectExam(examId) { STATE.selectedExamId = examId; STATE.selectedSubjectId = "ALL"; STATE.selectedChapter = "ALL"; STATE.selectedPyqYear = "ALL"; if (STATE.user) STATE.user.exam_selected = examId; saveState(); renderExamSelector(); renderMainContent(); }
-function switchTab(tab) { STATE.activeTab = tab; document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab)); renderMainContent(); }
+function updateBottomNav() {
+  const map = { full_mock: 0, sectional: 0, chapter: 0, pyq_practice: 0, pyq_real: 1, my_attempts: 2 };
+  document.querySelectorAll(".bnav-item").forEach((b, i) => b.classList.toggle("active", i === map[STATE.activeTab]));
+}
+function switchTab(tab) { STATE.activeTab = tab; document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab)); updateBottomNav(); renderMainContent(); }
 function getCurrentExam() { return EXAMS.find(e => e.id === STATE.selectedExamId) || EXAMS[0]; }
 function getTestAttempts(testId) { return STATE.attempts.filter(a => a.test_id === testId && a.user_id === STATE.user.user_id); }
 
 function getPausedSnapshot() {
-  const map = getPausedMapForUser();
-  const keys = Object.keys(map);
-  if (!keys.length) return null;
-  const latestKey = keys.sort((a, b) => (map[b].savedAt || 0) - (map[a].savedAt || 0))[0];
-  return map[latestKey] || null;
+  if (!STATE.user) return null;
+  try {
+    const raw = safeGet("ep_active_cbt_v8", "");
+    if (!raw) return null;
+    const snap = JSON.parse(raw);
+    return (snap && snap.user_id === STATE.user.user_id && snap.testObj) ? snap : null;
+  } catch (e) { return null; }
 }
 function renderTestCard(exam, t) {
   TEST_REGISTRY[t.id] = t;
-  const pausedMap = getPausedMapForUser();
-  const pausedSnap = pausedMap[t.id] || null;
-  const isPausedThis = !!pausedSnap;
+  const pausedSnap = getPausedSnapshot();
+  const isPausedThis = pausedSnap && pausedSnap.testObj.id === t.id;
   const atts = getTestAttempts(t.id), attempted = atts.length > 0;
   let statsHtml = "", actionHtml = isPausedThis
-    ? `<button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="restorePausedTestById('${t.id}')">▶ Resume Paused (Q.${(pausedSnap.currIdx||0)+1})</button>`
+    ? `<button class="btn btn-sm" style="background:#f59e0b;color:#fff;" onclick="restoreActiveTestIfSaved()">▶ Resume Paused (Q.${(pausedSnap.currIdx||0)+1})</button>`
     : `<button class="btn btn-primary btn-sm" onclick="startTestById('${t.id}', false)">▶ Start Test</button>`;
   if (attempted) {
     const last = atts[atts.length - 1], best = Math.max(...atts.map(a => a.score));
@@ -2683,7 +2774,7 @@ function renderTestCard(exam, t) {
     actionHtml = `<button class="btn btn-success btn-sm" onclick="openResultModal('${last.attempt_id}')">📊 View Result</button><button class="btn btn-outline btn-sm" onclick="startTestById('${t.id}', true)">🔁 Reattempt</button>`;
   }
   return `<div class="test-card ${attempted ? 'attempted' : ''}">
-    <div class="tc-head"><div class="tc-title">${t.title}</div><span class="badge ${attempted ? 'badge-attempted' : (t.type==='pyq_real'?'badge-pyq':'badge-free')}">${attempted ? 'Attempted ✅' : (t.type==='pyq_real'?'REAL PYQ':'100% FREE')}</span></div>
+    <div class="tc-head"><div class="tc-title">${t.title}</div><span class="badge ${attempted ? 'badge-attempted' : (t.type==='pyq_real'?'badge-pyq':'badge-free')}">${attempted ? 'Attempted ✅' : (t.type==='pyq_real'?'PYQ-STYLE':'100% FREE')}</span></div>
     <div class="tc-meta"><span>❓ ${t.qCount} Qs</span><span>⏱ ${t.durationMin} Min</span><span>➖ -${exam.negMarks} Neg</span>${t.badgeNote ? `<span>🏷 ${t.badgeNote}</span>` : ''}</div>
     ${statsHtml}<div class="tc-actions">${actionHtml}</div>
   </div>`;
@@ -2700,6 +2791,7 @@ function renderMainContent() {
     STATE.activeTab = "full_mock";
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "full_mock"));
   }
+  updateBottomNav();
   if (STATE.activeTab === "my_attempts") { renderMyAttemptsTab(el); return; }
   const userAtts = STATE.attempts.filter(a => a.user_id === STATE.user.user_id);
   const avgAcc = userAtts.length ? Math.round(userAtts.reduce((s,a)=>s+a.accuracy,0)/userAtts.length) : 0;
@@ -2715,7 +2807,7 @@ function renderMainContent() {
     <div class="exam-hero">
       <div style="display:flex;justify-content:space-between;align-items:center;"><h2 style="font-size:17.5px;">${exam.name}</h2><span class="free-badge">HARD DI • UNIQUE</span></div>
       <div style="font-size:12px;opacity:0.9;">${exam.code} • Negative Marking: -${exam.negMarks}</div>
-      <div class="hero-meta"><span class="hero-chip">📝 ${exam.fullCount} Full (${exam.totalQ}Q)</span><span class="hero-chip">📚 ${exam.subjects.length * exam.sectionalPerSub} Sectional</span><span class="hero-chip">🎯 ${totalChapters * 5} Chapter (10Q)</span>${exam.hidePyq ? '' : `<span class="hero-chip">📜 ${exam.pyqYears.length * exam.pyqShifts} Real PYQs</span>`}</div>
+      <div class="hero-meta"><span class="hero-chip">📝 ${exam.fullCount} Full (${exam.totalQ}Q)</span><span class="hero-chip">📚 ${exam.subjects.length * exam.sectionalPerSub} Sectional</span><span class="hero-chip">🎯 ${totalChapters * 5} Chapter (10Q)</span>${exam.hidePyq ? '' : `<span class="hero-chip">📜 ${exam.pyqYears.length * exam.pyqShifts} PYQ-Style Papers</span>`}</div>
     </div>
     <div class="analysis-card">
       <div style="font-size:13px;font-weight:800;color:#92400e;display:flex;justify-content:space-between;"><span>📈 PYQ Analysis (2023–2026) — ${exam.name}</span><span style="font-size:11px;">Cutoff: ${exam.cutoff}</span></div>
@@ -2744,7 +2836,7 @@ function renderMainContent() {
   } else if (STATE.activeTab === "pyq_real") {
     html += `<div class="filter-row"><select class="filter-select" onchange="STATE.selectedPyqYear=this.value;renderMainContent();"><option value="ALL">All Years (2023–2026)</option>${exam.pyqYears.map(y=>`<option value="${y}" ${String(STATE.selectedPyqYear)===String(y)?'selected':''}>Year ${y}</option>`).join("")}</select></div>`;
     const yrs = STATE.selectedPyqYear === "ALL" ? exam.pyqYears.slice().reverse() : [Number(STATE.selectedPyqYear)];
-    yrs.forEach(yr => { for (let sh = 1; sh <= exam.pyqShifts; sh++) html += renderTestCard(exam, { id: `${exam.id}_pyqreal_${yr}_s${sh}`, type: "pyq_real", year: yr, shift: sh, title: `${exam.name} ${yr} — Shift ${sh} — Real Paper`, qCount: exam.totalQ, durationMin: exam.durationMin, badgeNote: `Cutoff: ${exam.cutoff}` }); });
+    yrs.forEach(yr => { for (let sh = 1; sh <= exam.pyqShifts; sh++) html += renderTestCard(exam, { id: `${exam.id}_pyqreal_${yr}_s${sh}`, type: "pyq_real", year: yr, shift: sh, title: `${exam.name} ${yr} — Shift ${sh} — PYQ-Style Paper`, qCount: exam.totalQ, durationMin: exam.durationMin, badgeNote: `Cutoff: ${exam.cutoff}` }); });
   }
   el.innerHTML = html;
 }
@@ -2752,9 +2844,9 @@ function renderMainContent() {
 function renderMyAttemptsTab(el) {
   const userAtts = STATE.attempts.filter(a => a.user_id === STATE.user.user_id).slice().reverse();
   const filtered = STATE.attemptsFilterExam === "ALL" ? userAtts : userAtts.filter(a => a.exam_id === STATE.attemptsFilterExam);
-  let html = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="font-size:15.5px;">📊 My Attempts (${filtered.length})</h3><span class="badge badge-free">+91 ${STATE.user.phone_number}</span></div><select class="filter-select" style="width:100%;" onchange="STATE.attemptsFilterExam=this.value;renderMainContent();"><option value="ALL">All Exams</option>${EXAMS.map(e=>`<option value="${e.id}" ${STATE.attemptsFilterExam===e.id?'selected':''}>${e.name}</option>`).join("")}</select></div>`;
+  let html = `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><h3 style="font-size:15.5px;">📊 My Attempts (${filtered.length})</h3><span class="badge badge-free">+91 ${esc(STATE.user.phone_number)}</span></div><select class="filter-select" style="width:100%;" onchange="STATE.attemptsFilterExam=this.value;renderMainContent();"><option value="ALL">All Exams</option>${EXAMS.map(e=>`<option value="${e.id}" ${STATE.attemptsFilterExam===e.id?'selected':''}>${e.name}</option>`).join("")}</select></div>`;
   if (!filtered.length) html += `<div class="card" style="text-align:center;padding:28px;color:var(--muted);">No attempts yet.</div>`;
-  else filtered.forEach(a => { html += `<div class="test-card attempted" onclick="openResultModal('${a.attempt_id}')" style="cursor:pointer;"><div class="tc-head"><div class="tc-title">${a.test_title} ${a.is_reattempt?'<span class="badge badge-new">Reattempt #'+a.attempt_number+'</span>':''}</div><span class="badge ${a.passed?'badge-attempted':'badge-pyq'}">${a.passed?'PASS ✅':'BELOW CUTOFF'}</span></div><div class="tc-meta"><span>🏛 ${a.exam_name}</span><span>📅 ${a.date}</span><span>⏱ ${a.time_taken}</span></div><div class="tc-stats"><span>Score: <b>${a.score}/${a.max_score}</b></span><span>Accuracy: <b>${a.accuracy}%</b></span><span>Rank: <b>#${a.rank}</b></span></div></div>`; });
+  else filtered.forEach(a => { html += `<div class="test-card attempted" onclick="openResultModal('${a.attempt_id}')" style="cursor:pointer;"><div class="tc-head"><div class="tc-title">${a.test_title} ${a.is_reattempt?'<span class="badge badge-new">Reattempt #'+a.attempt_number+'</span>':''}</div><span class="badge ${a.passed?'badge-attempted':'badge-pyq'}">${a.passed?'PASS ✅':'BELOW CUTOFF'}</span></div><div class="tc-meta"><span>🏛 ${a.exam_name}</span><span>📅 ${a.date}</span><span>⏱ ${a.time_taken}</span></div><div class="tc-stats"><span>Score: <b>${a.score}/${a.max_score}</b></span><span>Accuracy: <b>${a.accuracy}%</b></span><span>Est. Rank: <b>#${a.rank}</b></span></div></div>`; });
   el.innerHTML = html;
 }
 
@@ -2782,40 +2874,9 @@ function startTestById(testId, isReattempt) {
   if (!t) { showToast("⚠️ Test config reload ho rahi hai, dobara tap karein."); renderMainContent(); return; }
   startTest(t, isReattempt);
 }
-function getPausedMapForUser() {
-  if (!STATE.user) return {};
-  try {
-    const raw = safeGet("ep_paused_tests_v12", "");
-    if (!raw) return {};
-    const all = JSON.parse(raw);
-    return (all && typeof all === "object" && all[STATE.user.user_id]) ? all[STATE.user.user_id] : {};
-  } catch (e) { return {}; }
-}
-
-function savePausedMapForUser(userMap) {
-  if (!STATE.user) return;
-  try {
-    const raw = safeGet("ep_paused_tests_v12", "{}");
-    const all = JSON.parse(raw) || {};
-    all[STATE.user.user_id] = userMap;
-    safeSet("ep_paused_tests_v12", JSON.stringify(all));
-  } catch (e) {}
-}
-
-function removePausedTest(testId) {
-  if (!STATE.user || !testId) return;
-  const map = getPausedMapForUser();
-  if (map[testId]) {
-    delete map[testId];
-    savePausedMapForUser(map);
-  }
-}
-
 function persistActiveTestSnapshot() {
-  if (!ACTIVE_TEST || !STATE.user || !ACTIVE_TEST.testObj) return;
-  const tid = ACTIVE_TEST.testObj.id;
-  const map = getPausedMapForUser();
-  map[tid] = {
+  if (!ACTIVE_TEST || !STATE.user) { safeRemove("ep_active_cbt_v8"); return; }
+  const snap = {
     user_id: STATE.user.user_id,
     attempt_id: ACTIVE_TEST.attempt_id,
     attempt_number: ACTIVE_TEST.attempt_number,
@@ -2829,19 +2890,23 @@ function persistActiveTestSnapshot() {
     review: ACTIVE_TEST.review,
     timeLeftSec: ACTIVE_TEST.timeLeftSec,
     totalSec: ACTIVE_TEST.totalSec,
-    paused: true,
+    paused: ACTIVE_TEST.paused,
     savedAt: Date.now()
   };
-  savePausedMapForUser(map);
+  safeSet("ep_active_cbt_v8", JSON.stringify(snap));
 }
 
-function restorePausedTestById(testId) {
-  if (!STATE.user || !testId) return false;
-  const map = getPausedMapForUser();
-  const snap = map[testId];
-  if (!snap || !Array.isArray(snap.questions) || !snap.questions.length) return false;
+function restoreActiveTestIfSaved() {
+  if (!STATE.user) return false;
+  const raw = safeGet("ep_active_cbt_v8", "");
+  if (!raw) return false;
   try {
+    const snap = JSON.parse(raw);
+    if (!snap || snap.user_id !== STATE.user.user_id || !Array.isArray(snap.questions) || !snap.questions.length) return false;
     const exam = EXAMS.find(e => e.id === snap.examId) || getCurrentExam();
+    // Deduct wall-clock elapsed time while app was closed (if not paused)
+    const awaySec = snap.paused ? 0 : Math.max(0, Math.floor((Date.now() - (snap.savedAt || Date.now())) / 1000));
+    const remTime = Math.max(1, (snap.timeLeftSec || 60) - awaySec);
     ACTIVE_TEST = {
       attempt_id: snap.attempt_id,
       attempt_number: snap.attempt_number,
@@ -2853,48 +2918,56 @@ function restorePausedTestById(testId) {
       answers: snap.answers || {},
       visited: snap.visited || { 0: true },
       review: snap.review || {},
-      timeLeftSec: Math.max(1, snap.timeLeftSec || 60),
-      totalSec: snap.totalSec || ((snap.testObj.durationMin || 30) * 60),
-      paused: false,
+      timeLeftSec: remTime,
+      totalSec: snap.totalSec || (snap.testObj.durationMin * 60),
+      paused: false, // user pressed Resume => clock must run (it used to stay frozen)
       timerHandle: null
     };
-    persistActiveTestSnapshot();
     document.getElementById("cbtTestTitle").textContent = ACTIVE_TEST.testObj.title;
     document.getElementById("cbtTestSub").textContent = `${exam.name} • Attempt #${ACTIVE_TEST.attempt_number} (Resumed)`;
     document.getElementById("cbtMarksInfo").textContent = `+${exam.posMarks} / -${exam.negMarks}`;
     document.getElementById("cbtOverlay").classList.remove("hidden");
     renderCurrentQuestion();
     startCbtTimer();
-    showToast("▶ Test resumed!");
+    persistActiveTestSnapshot();
+    showToast("▶ Test resumed from where you left off!");
     return true;
   } catch (e) { return false; }
-}
-
-function restoreActiveTestIfSaved() {
-  const map = getPausedMapForUser();
-  const keys = Object.keys(map);
-  if (!keys.length) return false;
-  const latestKey = keys.sort((a, b) => (map[b].savedAt || 0) - (map[a].savedAt || 0))[0];
-  return restorePausedTestById(latestKey);
 }
 
 function startTest(testObj, isReattempt = false, customQuestions = null) {
   try {
     if (!STATE.user) { showToast("⚠️ Pehle Log In karein"); return; }
-    if (!isReattempt && !customQuestions && testObj && testObj.id) {
-      if (restorePausedTestById(testObj.id)) return;
+    // If user clicks Start/Resume on the exact test currently paused in storage, resume it!
+    if (!isReattempt && !customQuestions) {
+      const savedRaw = safeGet("ep_active_cbt_v8", "");
+      if (savedRaw) {
+        try {
+          const snap = JSON.parse(savedRaw);
+          if (snap && snap.user_id === STATE.user.user_id && snap.testObj && snap.testObj.id === testObj.id) {
+            if (restoreActiveTestIfSaved()) return;
+          }
+        } catch (e) {}
+      }
     }
     const exam = getCurrentExam();
-    let questions = customQuestions || buildQuestionsForTest(exam, testObj);
+    // Only ONE paused test can be stored: starting another one silently destroyed it. Ask first.
+    const otherPaused = getPausedSnapshot();
+    if (otherPaused && otherPaused.testObj.id !== testObj.id) {
+      if (!confirm(`Ek test abhi paused hai (${otherPaused.testObj.title}).\nNaya test shuru karne par wo paused test hat jayega. Continue?`)) return;
+    }
+    let questions = customQuestions;
+    if (!questions && isReattempt) { // reattempt = SAME questions as last time
+      const prev = getTestAttempts(testObj.id).filter(a => Array.isArray(a.questions) && a.questions.length).pop();
+      if (prev) questions = JSON.parse(JSON.stringify(prev.questions));
+    }
+    if (!questions) questions = buildQuestionsForTest(exam, testObj);
     if (!Array.isArray(questions) || !questions.length) {
       throw new Error("Questions could not be generated for this test.");
     }
     if (isReattempt) {
-      removePausedTest(testObj.id);
-      questions = questions.map(q => {
-        const order = [0,1,2,3].sort(() => Math.random() - 0.5);
-        return { ...q, optionsEn: order.map(i=>q.optionsEn[i]), optionsHi: order.map(i=>q.optionsHi[i]), correctIndex: order.indexOf(q.correctIndex) };
-      });
+      // shuffle option order; "Option B" letters inside solutions are re-mapped, Both/Neither style options stay in place
+      questions = questions.map(q => shuffleQuestionOptions({ ...q }, Math.random));
     }
     const prevAttempts = getTestAttempts(testObj.id).length;
     ACTIVE_TEST = { attempt_id: "att_" + Date.now(), attempt_number: prevAttempts + 1, is_reattempt: isReattempt, exam, testObj, questions, currIdx: 0, answers: {}, visited: { 0: true }, review: {}, timeLeftSec: (testObj.durationMin || 30) * 60, totalSec: (testObj.durationMin || 30) * 60, paused: false, timerHandle: null };
@@ -2912,10 +2985,20 @@ function startTest(testObj, isReattempt = false, customQuestions = null) {
 }
 
 function startCbtTimer() {
-  clearInterval(ACTIVE_TEST.timerHandle);
-  const update = () => { const m = Math.floor(ACTIVE_TEST.timeLeftSec/60), s = ACTIVE_TEST.timeLeftSec%60; document.getElementById("cbtTimer").textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
+  const t = ACTIVE_TEST;
+  clearInterval(t.timerHandle);
+  t.endAt = Date.now() + t.timeLeftSec * 1000;
+  const update = () => { const m = Math.floor(t.timeLeftSec/60), s = t.timeLeftSec%60; const el = document.getElementById("cbtTimer"); if (el) el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; };
   update();
-  ACTIVE_TEST.timerHandle = setInterval(() => { if (!ACTIVE_TEST || ACTIVE_TEST.paused) return; ACTIVE_TEST.timeLeftSec--; update(); if (ACTIVE_TEST.timeLeftSec % 10 === 0) persistActiveTestSnapshot(); if (ACTIVE_TEST.timeLeftSec <= 0) { clearInterval(ACTIVE_TEST.timerHandle); submitTestFinal(); } }, 1000);
+  // Wall-clock based: a locked screen / background tab no longer slows the timer down
+  t.timerHandle = setInterval(() => {
+    if (ACTIVE_TEST !== t) { clearInterval(t.timerHandle); return; }
+    if (t.paused) { t.endAt = Date.now() + t.timeLeftSec * 1000; return; }
+    t.timeLeftSec = Math.max(0, Math.ceil((t.endAt - Date.now()) / 1000));
+    update();
+    if (t.timeLeftSec % 10 === 0) persistActiveTestSnapshot();
+    if (t.timeLeftSec <= 0) { clearInterval(t.timerHandle); submitTestFinal(); }
+  }, 1000);
 }
 function renderCbtSections() {
   const uniqueSubs = [...new Set(ACTIVE_TEST.questions.map(q => q.subjectName))];
@@ -2951,18 +3034,26 @@ function prevQuestion() { if (ACTIVE_TEST.currIdx > 0) { ACTIVE_TEST.currIdx--; 
 function saveAndNext() { if (ACTIVE_TEST.currIdx < ACTIVE_TEST.questions.length - 1) { ACTIVE_TEST.currIdx++; persistActiveTestSnapshot(); renderCurrentQuestion(); } else confirmSubmitTest(); }
 function markForReviewNext() { ACTIVE_TEST.review[ACTIVE_TEST.currIdx] = true; saveAndNext(); }
 function jumpToQ(i) { ACTIVE_TEST.currIdx = i; persistActiveTestSnapshot(); closeModal(); renderCurrentQuestion(); }
+let PAUSE_MODAL_OPEN = false;
+function resumeFromPause() {
+  PAUSE_MODAL_OPEN = false;
+  if (ACTIVE_TEST) { ACTIVE_TEST.paused = false; persistActiveTestSnapshot(); }
+  closeModal();
+}
 function pauseAndBackToHome() {
   if (!ACTIVE_TEST) return;
   ACTIVE_TEST.paused = true;
   persistActiveTestSnapshot();
   openModal(`<h3 style="margin-bottom:8px;">⏸ Test Paused</h3>
     <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Aapka timer ruk gaya hai aur sabhi answers safe hain. Aap test list par wapas ja sakte hain ya wahin se resume kar sakte hain.</p>
-    <button class="btn btn-primary" onclick="ACTIVE_TEST.paused=false;persistActiveTestSnapshot();closeModal();">▶ Resume Test Now</button>
+    <button class="btn btn-primary" onclick="resumeFromPause()">▶ Resume Test Now</button>
     <button class="btn btn-outline" style="margin-top:8px;" onclick="exitPausedTestToHome()">🏠 Pause & Back to Tests</button>
     <button class="btn btn-danger" style="margin-top:8px;" onclick="submitTestFinal()">✅ Finish & Submit</button>`);
+  PAUSE_MODAL_OPEN = true;
 }
 function pauseTest() { pauseAndBackToHome(); }
 function exitPausedTestToHome() {
+  PAUSE_MODAL_OPEN = false;
   if (!ACTIVE_TEST) { closeModal(); return; }
   ACTIVE_TEST.paused = true;
   clearInterval(ACTIVE_TEST.timerHandle);
@@ -2988,6 +3079,8 @@ function confirmSubmitTest() {
   openModal(`<h3 style="margin-bottom:8px;">Submit Test?</h3><p style="font-size:13.5px;margin-bottom:14px;">Answered: <b>${answered} / ${total}</b> • Unanswered: <b>${total - answered}</b>.</p><button class="btn btn-success" onclick="submitTestFinal()">✅ Final Submit & Unlock Solutions</button><button class="btn btn-outline" style="margin-top:8px;" onclick="closeModal()">Cancel</button>`);
 }
 function submitTestFinal() {
+  if (!ACTIVE_TEST) return; // double tap / timer + button at the same time
+  PAUSE_MODAL_OPEN = false;
   clearInterval(ACTIVE_TEST.timerHandle); closeModal();
   const { exam, testObj, questions, answers } = ACTIVE_TEST;
   let correct = 0, wrong = 0, skipped = 0; const chapterStats = {};
@@ -3003,24 +3096,24 @@ function submitTestFinal() {
   const accuracy = (correct + wrong) > 0 ? Math.round((correct / (correct + wrong)) * 100) : 0;
   const elapsed = ACTIVE_TEST.totalSec - ACTIVE_TEST.timeLeftSec;
   const pctScore = maxScore > 0 ? (rawScore / maxScore) * 100 : 0;
-  const rec = { attempt_id: ACTIVE_TEST.attempt_id, user_id: STATE.user.user_id, test_id: testObj.id, test_title: testObj.title, exam_id: exam.id, exam_name: exam.name, attempt_number: ACTIVE_TEST.attempt_number, is_reattempt: ACTIVE_TEST.is_reattempt, score: rawScore, max_score: maxScore, correct, wrong, skipped, accuracy, elapsed_sec: elapsed, time_taken: `${Math.floor(elapsed/60)}m ${elapsed%60}s`, rank: Math.max(1, Math.round((100 - Math.max(0, pctScore)) * 42) + 1), percentile: Math.min(99.9, Math.max(12.5, Number((pctScore * 0.98 + 1.5).toFixed(1)))), passed: pctScore >= 60, date: new Date().toLocaleString("en-IN"), chapterStats, questions, answers };
+  const rec = { attempt_id: ACTIVE_TEST.attempt_id, user_id: STATE.user.user_id, test_id: testObj.id, test_title: testObj.title, exam_id: exam.id, exam_name: exam.name, attempt_number: ACTIVE_TEST.attempt_number, is_reattempt: ACTIVE_TEST.is_reattempt, score: rawScore, max_score: maxScore, correct, wrong, skipped, accuracy, elapsed_sec: elapsed, time_taken: `${Math.floor(elapsed/60)}m ${elapsed%60}s`, rank: Math.max(1, Math.round((100 - Math.max(0, pctScore)) * 42) + 1), percentile: Math.min(99.9, Math.max(12.5, Number((pctScore * 0.98 + 1.5).toFixed(1)))), passed: (testObj.type === "full_mock" || testObj.type === "pyq_real") ? rawScore >= exam.cutoff * (maxScore / (exam.totalQ * exam.posMarks)) : pctScore >= 60, date: new Date().toLocaleString("en-IN"), chapterStats, questions, answers };
   STATE.attempts.push(rec); saveState(); syncAttemptToSupabase(rec);
-  if (testObj && testObj.id) removePausedTest(testObj.id); ACTIVE_TEST = null; document.getElementById("cbtOverlay").classList.add("hidden"); renderMainContent(); openResultModal(rec.attempt_id);
+  safeRemove("ep_active_cbt_v8"); ACTIVE_TEST = null; document.getElementById("cbtOverlay").classList.add("hidden"); renderMainContent(); openResultModal(rec.attempt_id);
 }
 
 function openResultModal(attemptId) {
   const a = STATE.attempts.find(x => x.attempt_id === attemptId); if (!a) return;
-  const weak = Object.entries(a.chapterStats).filter(([_, st]) => st.wrong > 0 || st.correct === 0).map(([ch]) => ch);
-  const wrongQs = a.questions.filter((q, i) => a.answers[i] !== undefined && a.answers[i] !== q.correctIndex);
+  const weak = Object.entries(a.chapterStats || {}).filter(([_, st]) => st.wrong > 0 || st.correct === 0).map(([ch]) => ch);
+  const wrongQs = (a.questions || []).filter((q, i) => a.answers[i] !== undefined && a.answers[i] !== q.correctIndex);
   openModal(`<h3 style="margin-bottom:8px;">🏆 Result — Attempt #${a.attempt_number}</h3><div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${a.test_title} • ${a.date}</div>
     <div class="score-grid"><div class="stat-box"><div class="stat-val" style="color:var(--primary-dark);">${a.score} / ${a.max_score}</div><div class="stat-lbl">Score</div></div><div class="stat-box"><div class="stat-val" style="color:var(--accent);">${a.accuracy}%</div><div class="stat-lbl">Accuracy</div></div><div class="stat-box"><div class="stat-val">#${a.rank}</div><div class="stat-lbl">Est. Rank (${a.percentile}%ile)</div></div><div class="stat-box"><div class="stat-val">${a.time_taken}</div><div class="stat-lbl">Time Taken</div></div></div>
     <div style="background:#fef2f2;border:1px solid #fecaca;padding:9px;border-radius:10px;font-size:12px;margin-bottom:11px;"><b>🎯 Weak Topics:</b> ${weak.length ? weak.join(", ") : "None!"}</div>
-    <button class="btn btn-primary" onclick="openSolutionsView('${a.attempt_id}', 'all')">📖 View Solutions (Hindi + English)</button>
+    ${a.questions ? `<button class="btn btn-primary" onclick="openSolutionsView('${a.attempt_id}', 'all')">📖 View Solutions (Hindi + English)</button>` : `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">ℹ️ Is purani attempt ke solutions phone ki storage bachane ke liye hata diye gaye hain.</div>`}
     ${wrongQs.length > 0 ? `<button class="btn btn-outline" style="margin-top:8px;" onclick="reattemptWrong('${a.attempt_id}')">🔁 Re-attempt Wrong (${wrongQs.length})</button>` : ''}
     <button class="btn btn-sm" style="width:100%;margin-top:8px;background:#e2e8f0;color:#334155;" onclick="closeModal()">Close</button>`);
 }
 function reattemptWrong(attemptId) {
-  const a = STATE.attempts.find(x => x.attempt_id === attemptId); if (!a) return;
+  const a = STATE.attempts.find(x => x.attempt_id === attemptId); if (!a || !a.questions) return;
   const wrongQs = a.questions.filter((q, i) => a.answers[i] !== undefined && a.answers[i] !== q.correctIndex);
   closeModal(); startTest({ id: a.test_id + "_wrong", type: "reattempt_wrong", title: "Wrong Practice — " + a.test_title, qCount: wrongQs.length, durationMin: Math.max(5, wrongQs.length * 2) }, true, wrongQs);
 }
@@ -3095,6 +3188,7 @@ function formatDetailedSteps(q, sol, opts, isHi) {
 
 function openSolutionsView(attemptId, filter = "all") {
   const a = STATE.attempts.find(x => x.attempt_id === attemptId); if (!a) return;
+  if (!a.questions) { openModal(`<h3>📖 Solutions</h3><p style="color:var(--muted);margin:12px 0;">Is purani attempt ke solutions storage bachane ke liye hata diye gaye hain.</p><button class="btn btn-outline" onclick="openResultModal('${a.attempt_id}')">← Result</button>`); return; }
   const letters = ["A","B","C","D"], bmIds = new Set(STATE.bookmarks.map(b => b.id));
   let itemsHtml = "";
   a.questions.forEach((q, i) => {
@@ -3123,6 +3217,7 @@ function openSolutionsView(attemptId, filter = "all") {
 }
 function toggleBookmark(attemptId, qIdx, filter) {
   const a = STATE.attempts.find(x => x.attempt_id === attemptId); if (!a) return;
+  if (!a.questions || !a.questions[qIdx]) return;
   const q = a.questions[qIdx], idx = STATE.bookmarks.findIndex(b => b.id === q.id);
   if (idx >= 0) STATE.bookmarks.splice(idx, 1); else STATE.bookmarks.push(q);
   saveState(); openSolutionsView(attemptId, filter);
@@ -3134,8 +3229,8 @@ function openBookmarksView() {
 function openProfileModal() {
   openModal(`<h3>👤 Profile & Device Security</h3>
     <div class="card">
-      <div><b>Name:</b> ${STATE.user.name}</div>
-      <div><b>Login ID (Mobile):</b> +91 ${STATE.user.phone_number}</div>
+      <div><b>Name:</b> ${esc(STATE.user.name)}</div>
+      <div><b>Login ID (Mobile):</b> +91 ${esc(STATE.user.phone_number)}</div>
       <div><b>Locked Device ID:</b> <span style="color:var(--accent);font-weight:800;">${DEVICE_ID}</span></div>
       <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">🔒 Single-Device Policy Active: Ye ID kisi aur device par login nahi ho sakti.</div>
       <div style="margin-top:6px;"><b>Total Attempts:</b> ${STATE.attempts.length}</div>
@@ -3147,14 +3242,18 @@ function openCloudConfigModal() {
   openModal(`<h3 style="margin-bottom:6px;">☁️ Online Cloud Sync (Supabase Free)</h3>
     <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Upload this HTML file to <b>Netlify / Vercel / GitHub Pages</b> for live online access. Add Supabase keys below for cloud sync.</p>
     <label class="field-label">Supabase Project URL</label>
-    <input id="sbUrlIn" class="input-box" style="margin-bottom:8px;" value="${CLOUD.supabaseUrl}" placeholder="https://xxxx.supabase.co">
+    <input id="sbUrlIn" class="input-box" style="margin-bottom:8px;" value="${esc(CLOUD.supabaseUrl)}" placeholder="https://xxxx.supabase.co">
     <label class="field-label">Supabase Anon Key</label>
-    <input id="sbKeyIn" class="input-box" style="margin-bottom:10px;" value="${CLOUD.supabaseKey}" placeholder="eyJhbGciOi...">
+    <input id="sbKeyIn" class="input-box" style="margin-bottom:10px;" value="${esc(CLOUD.supabaseKey)}" placeholder="eyJhbGciOi...">
     <button class="btn btn-success" onclick="CLOUD.supabaseUrl=document.getElementById('sbUrlIn').value.trim();CLOUD.supabaseKey=document.getElementById('sbKeyIn').value.trim();safeSet('ep10_cloud',JSON.stringify(CLOUD));updateOnlinePill();showToast('☁️ Cloud config saved!');closeModal();">Save Cloud Config</button>
-    <button class="btn btn-outline" style="margin-top:8px;" onclick="if(confirm('Reset zero-repeat registry?')){GLOBAL_USED_FP.clear();safeRemove('ep15_used_fp');showToast('Repeat registry cleared');}">Reset Zero-Repeat Registry (${GLOBAL_USED_FP.size})</button>`);
+`);
 }
 function openModal(html) { document.getElementById("modalSheet").innerHTML = html; document.getElementById("modalBg").classList.remove("hidden"); }
-function closeModal() { document.getElementById("modalBg").classList.add("hidden"); }
+function closeModal() {
+  document.getElementById("modalBg").classList.add("hidden");
+  // Tapping outside the "Test Paused" sheet used to leave the clock frozen while the test stayed usable
+  if (PAUSE_MODAL_OPEN) { PAUSE_MODAL_OPEN = false; if (ACTIVE_TEST && ACTIVE_TEST.paused) { ACTIVE_TEST.paused = false; persistActiveTestSnapshot(); } }
+}
 
 bootApp();
 </script>
